@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Gestion">
+<meta name="theme-color" content="#1f2937">
+<title>Gestion — démonstration</title>
+<meta name="claude:search" content="Appli de gestion pour micro-entrepreneur : devis, factures numérotés, contacts clients et fournisseurs, suivi des fournisseurs et reste à percevoir. Fonctionne sur téléphone et ordinateur, données gardées dans l'appareil.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" id="icone" href="">
+<style>
+:root{--ja:#854d0e;--jaf:#fef08a;--jab:#eab308;--or:#c2410c;--orf:#ffedd5;--bl:#1d4ed8;--blf:#dbeafe;--fond:#f3f4f6;--carte:#fff;--texte:#111827;--doux:#4b5563;--bord:#d1d5db;--fort:#1f2937;--ok:#15803d;--okf:#dcfce7;--att:#b45309;--attf:#fef3c7;--ko:#b91c1c;--kof:#fee2e2;--gris:#e5e7eb}
+@media(prefers-color-scheme:dark){:root{--ja:#fde047;--jaf:#713f12;--jab:#eab308;--or:#fdba74;--orf:#7c2d12;--bl:#93c5fd;--blf:#1e3a8a;--fond:#111827;--carte:#1f2937;--texte:#f9fafb;--doux:#9ca3af;--bord:#374151;--fort:#e5e7eb;--okf:#14532d;--attf:#78350f;--kof:#7f1d1d;--gris:#374151;--ok:#86efac;--att:#fcd34d;--ko:#fca5a5}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--texte);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--bord);border-radius:8px;background:var(--carte);font-size:16px}
+textarea{min-height:64px;resize:vertical}
+label{display:block;font-size:.8rem;color:var(--doux);margin:0 0 3px}
+.btn{border:1px solid var(--fort);background:var(--carte);color:var(--fort);border-radius:8px;padding:9px 14px;cursor:pointer;font-weight:600}
+.btn.plein{background:var(--fort);color:var(--carte)}
+.btn.danger{border-color:var(--ko);color:var(--ko)}
+.btn.petit{padding:6px 10px;font-size:.85rem}
+.btn[disabled]{opacity:.4}
+#app{display:flex;min-height:100vh}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;overflow-x:auto;background:var(--carte);border-top:1px solid var(--bord);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1 0 auto;border:0;background:none;padding:12px 10px;font-size:.78rem;font-weight:600;color:var(--doux);cursor:pointer;position:relative}
+nav button.on{background:var(--fort);color:var(--carte)}
+main{flex:1;min-width:0;padding:12px 12px 90px;max-width:980px;margin:0 auto;width:100%}
+header.haut{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+header.haut h1{margin:0;font-size:1.25rem;flex:1}
+@media(min-width:760px){
+ nav{position:sticky;top:0;bottom:auto;flex-direction:column;width:200px;height:100vh;border-top:0;border-right:1px solid var(--bord);padding:14px 0}
+ nav{overflow-x:visible}nav button{text-align:left;padding:13px 18px;font-size:.95rem;flex:none}
+ nav .titre{padding:6px 18px 16px;font-weight:700;font-size:1.1rem}
+ main{padding:20px 24px 40px}
+}
+nav .titre{display:none}@media(min-width:760px){nav .titre{display:block}}
+.bulles{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.bulle{border:1px solid var(--bord);background:var(--carte);border-radius:999px;padding:7px 13px;font-size:.85rem;font-weight:600;cursor:pointer;color:var(--texte)}
+.bulle b{margin-left:4px}
+.bulle.rouge{color:var(--ko);border-color:var(--ko)}.bulle.orange{color:var(--att);border-color:var(--att)}.bulle.vert{color:var(--ok);border-color:var(--ok)}.bulle.bleu{color:var(--bl);border-color:var(--bl)}.bulle.jaune{color:var(--ja);border-color:var(--jab);background:var(--jaf)}.bulle.jaune.on{background:var(--jab);color:#000}
+.bulle.on{background:var(--fort);color:var(--carte);border-color:var(--fort)}
+.liste{background:var(--carte);border:1px solid var(--bord);border-radius:10px;overflow:hidden}
+.ligne{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:11px 13px;border-bottom:1px solid var(--bord);cursor:pointer}
+.ligne:last-child{border:0}.ligne:hover{background:var(--fond)}
+.ligne .g{font-weight:600}.ligne .d{text-align:right;font-weight:600}.ligne .s{color:var(--doux);font-size:.85rem}
+.etat{font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--gris);display:inline-block}
+.etat.ok{background:var(--okf);color:var(--ok)}.etat.att{background:var(--attf);color:var(--att)}.etat.ko{background:var(--kof);color:var(--ko)}.etat.bleu{background:var(--blf);color:var(--bl)}.etat.jaune{background:var(--jaf);color:var(--ja)}.etat.orange{background:var(--orf);color:var(--or)}
+.vide{padding:26px;text-align:center;color:var(--doux)}
+.total{display:flex;gap:16px;flex-wrap:wrap;margin:0 0 12px;font-size:.9rem;color:var(--doux)}.total b{color:var(--texte)}
+.recherche{margin:0 0 10px}
+.fab{position:fixed;right:14px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:4;border-radius:999px;padding:13px 20px;box-shadow:0 2px 8px #0004}
+@media(min-width:760px){.fab{bottom:24px;right:28px}}
+#modal{position:fixed;inset:0;background:#0006;z-index:20;display:none;align-items:flex-start;justify-content:center;overflow:auto}
+#modal.on{display:flex}
+.pan{background:var(--fond);width:100%;max-width:760px;min-height:100vh}
+@media(min-width:760px){.pan{margin:24px 0;min-height:0;border-radius:12px;overflow:hidden}}
+.mh{position:sticky;top:0;z-index:2;background:var(--carte);border-bottom:1px solid var(--bord);display:flex;align-items:center;gap:8px;padding:10px 12px}
+.mh b{flex:1;text-align:center}
+.mc{padding:12px 12px 40px}
+.bloc{background:var(--carte);border:1px solid var(--bord);border-radius:10px;padding:12px;margin:0 0 12px}
+.bloc h3{margin:0 0 8px;font-size:.95rem}
+.gr{display:grid;gap:10px;grid-template-columns:1fr 1fr}.gr .l{grid-column:1/-1}
+@media(max-width:420px){.gr{grid-template-columns:1fr}}
+.lg{display:grid;grid-template-columns:1fr 62px 84px 28px;gap:6px;margin:0 0 8px;align-items:start}
+.lg .x{border:0;background:none;color:var(--ko);font-size:1.2rem;cursor:pointer;padding:6px 0}
+.lg.tete{font-size:.75rem;color:var(--doux);margin:0 0 3px}
+.tot{margin-left:auto;max-width:300px;font-size:.95rem}.tot div{display:flex;justify-content:space-between;padding:2px 0}.tot .f{font-weight:700;border-top:1px solid var(--bord);margin-top:4px;padding-top:6px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.note{font-size:.82rem;color:var(--doux)}
+.groupe{margin:0 0 16px}.groupe h3{margin:0 0 6px;display:flex;justify-content:space-between;font-size:1rem}
+/* document imprimé */
+.doc{background:#fff;color:#000;padding:22px;font-size:13px;border:1px solid var(--bord);border-radius:6px;max-width:720px;margin:0 auto}
+.doc table{width:100%;border-collapse:collapse}.doc th,.doc td{padding:6px 5px;border-bottom:1px solid #ccc;text-align:left}.doc th{background:#f0f0f0}.doc .r{text-align:right}
+.doc .t2{display:flex;justify-content:space-between;gap:16px;margin-bottom:18px}.doc h2{margin:0 0 4px;font-size:20px}
+.doc .pied{margin-top:14px;font-size:11px;color:#333;line-height:1.4}
+@media print{
+ body{background:#fff}#app>nav,.fab,.mh,.noprint,main{display:none!important}
+ #modal{position:static;display:block!important;background:none;overflow:visible}.pan{max-width:none;margin:0;background:#fff}.mc{padding:0}.doc{border:0;padding:0;max-width:none}
+ @page{margin:14mm}
+}
+.tuiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:0 0 14px}
+@media(min-width:760px){.tuiles{grid-template-columns:repeat(3,1fr)}}
+.tuile{background:var(--carte);border:1px solid var(--bord);border-radius:12px;padding:13px;text-align:left;cursor:pointer;color:var(--texte)}
+.tuile .l{font-size:.8rem;color:var(--doux);font-weight:600}.tuile .v{font-size:1.35rem;font-weight:700;margin-top:2px}.tuile .s{font-size:.78rem;color:var(--doux);margin-top:1px}
+.tuile.rouge{border-color:var(--ko)}.tuile.rouge .v{color:var(--ko)}.tuile.orange .v{color:var(--att)}.tuile.bleu .v{color:var(--bl)}.tuile.jaune{border-color:var(--jab)}.tuile.jaune .v{color:var(--ja)}.tuile.vert .v{color:var(--ok)}
+.rapide{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.rapide .btn{flex:1;min-width:110px;padding:12px 8px}
+h2.sec{font-size:1rem;margin:16px 0 6px}
+nav button.pc{display:none}@media(min-width:760px){nav button.pc{display:block}}
+.retour{margin:0 0 8px}@media(min-width:760px){.retour{display:none}}
+.mois{display:flex;align-items:center;gap:8px;margin:0 0 8px}.mois b{flex:1;text-align:center;text-transform:capitalize}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}.cal .et{text-align:center;font-size:.72rem;font-weight:700;color:var(--doux);padding:2px 0}
+.jc{background:var(--carte);border:1px solid var(--bord);border-radius:6px;min-height:62px;padding:3px;cursor:pointer;overflow:hidden}.jc.we{background:var(--gris);opacity:.7}.jc.hors{opacity:.35}
+.jc.auj{border:2px solid var(--fort)}.jc .n{font-size:.75rem;font-weight:700;color:var(--doux)}
+.jc .n{display:flex;justify-content:space-between;gap:2px}.hj{font-weight:700;color:var(--bl);font-size:.68rem}.hj.plein{color:var(--ok)}.hj.sur{color:var(--ko)}
+.ch{display:block;font-size:.62rem;padding:1px 3px;border-radius:3px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch.bleu{background:var(--blf);color:var(--bl)}.ch.jaune{background:var(--jaf);color:var(--ja)}.ch.orange{background:var(--orf);color:var(--or)}.ch.vert{background:var(--okf);color:var(--ok)}
+@media(min-width:760px){.jc{min-height:84px}.ch{font-size:.74rem}}
+.legende{display:flex;gap:10px;flex-wrap:wrap;font-size:.8rem;color:var(--doux);margin:8px 0}
+.demo{background:var(--blf);color:var(--bl);padding:8px 12px;border-radius:8px;margin:0 0 10px;font-size:.85rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.demo span{flex:1}
+.tab{width:100%;border-collapse:collapse;font-size:.85rem;background:var(--carte);border:1px solid var(--bord)}.tab th,.tab td{padding:7px 8px;border-bottom:1px solid var(--bord);text-align:left;white-space:nowrap}.tab th{background:var(--gris);font-size:.75rem}.tab td.r,.tab th.r{text-align:right}.tab tr[data-o2]{cursor:pointer}.tab tr[data-o2]:hover{background:var(--fond)}.tab tfoot td{font-weight:700;background:var(--gris)}
+.mob{display:block}.pcv{display:none}@media(min-width:900px){.mob{display:none}.pcv{display:block;overflow-x:auto}}
+.avert{background:var(--attf);color:var(--att);padding:8px 12px;border-radius:8px;margin:0 0 10px;font-size:.85rem}
+</style>
+</head>
+<body>
+<div id="app">
+ <nav id="nav"></nav>
+ <main id="main"></main>
+</div>
+<div id="modal"><div class="pan"><div class="mh"><button class="btn petit" id="mg">Fermer</button><b id="mt"></b><button class="btn petit plein" id="md">Enregistrer</button></div><div class="mc" id="mc"></div></div></div>
+
+<script>
+"use strict";
+const DEMO=true;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const arr=n=>Math.round((n+Number.EPSILON)*100)/100;
+const eur=n=>arr(n).toLocaleString("fr-FR",{style:"currency",currency:"EUR"});
+const num=s=>{const v=parseFloat(String(s==null?"":s).replace(/\s/g,"").replace(",","."));return isNaN(v)?0:v};
+const jour=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const fd=d=>d?String(d).split("-").reverse().join("/"):"";
+const plusJ=(d,n)=>{const x=new Date(d+"T12:00:00");x.setDate(x.getDate()+n);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
+const plusM=(d,n)=>{const x=new Date(d+"T12:00:00");x.setMonth(x.getMonth()+n);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+/* ---------- données ---------- */
+const CLE="gestion-demo-v1";let mem=null,stockageOk=true;
+const defautVide=()=>({v:1,ent:{nom:"",statut:"Micro-entrepreneur",siret:"",adresse:"",tel:"",email:"",tva:20,iban:"",delai:15,validite:2,
+ prochFac:1,prochDev:1,tauxH:40,mentionFac:"En cas de retard de paiement : pénalité de 3 fois le taux d'intérêt légal et indemnité forfaitaire de recouvrement de 40 €.",mentionDev:"Devis valable 2 mois. Bon pour accord : date et signature du client."},
+ contacts:[],docs:[],achats:[],travaux:[]});
+const defautVide0=defautVide;
+function donneesDemo(){
+ const t=jour(),lun=plusJ(t,-((new Date(t+"T12:00:00").getDay()+6)%7)),J=n=>plusJ(lun,n);
+ const base=defautVide0();base.ent=Object.assign(base.ent,{nom:"Entreprise de démonstration",siret:"123 456 789 00012",adresse:"12 rue de l'Atelier\n59380 Bergues",tel:"06 00 00 00 00",email:"contact@exemple.fr",prochFac:1289,prochDev:405,tauxH:40,delai:15,coutH:15});
+ const C=(type,nom,adresse,email,tel)=>({id:uid(),type,nom,email:email||"",tel:tel||"",adresse,note:""});
+ const c1=C("client","M. et Mme Dubois","12 rue des Tilleuls\n59380 Bergues","dubois@exemple.fr","06 12 00 00 01"),
+  c2=C("client","Garage Lefebvre","4 zone artisanale\n59380 Crochte","contact@garage-lefebvre.exemple","03 28 00 00 02"),
+  c3=C("client","SARL Delmotte Transports","18 route de Dunkerque\n59279 Loon-Plage","compta@delmotte.exemple","03 28 00 00 03"),
+  c4=C("client","Mme Vandenberghe","7 place du marché\n59380 Quaedypre","","06 12 00 00 04"),
+  c5=C("client","Boulangerie Carpentier","22 grand-place\n59380 Bergues","carpentier@exemple.fr","03 28 00 00 05"),
+  f1=C("fournisseur","Soudure Nord","Zone industrielle\n59140 Dunkerque","commandes@soudure-nord.exemple","03 28 00 00 06"),
+  f2=C("fournisseur","Matériaux du Littoral","5 quai des Pêcheurs\n59640 Dunkerque","","03 28 00 00 07");
+ base.contacts=[c1,c2,c3,c4,c5,f1,f2];
+ const L=(d,q,p)=>({d,q,p});
+ const D=(num,cl,date,projet,lignes,statut,extra)=>Object.assign({id:uid(),type:"devis",num,date,contactId:cl.id,projet,periode:"",lignes,remise:0,paiements:[],note:"",statut,chantier:"",valide:plusM(date,2),mode:"Virement"},extra||{});
+ const dv1=D("0401",c1,J(-30),"Remplacement des gouttières",[L("Dépose des gouttières",1,180),L("Fourniture et pose zinc",24,38)],"accepte",{chantier:J(-14)}),
+  dv2=D("0402",c3,J(-26),"Soudures sur remorque benne",[L("Soudure renfort châssis",12,55),L("Fournitures",1,90)],"accepte",{chantier:J(0)}),
+  dv3=D("0403",c4,J(-9),"Démoussage et peinture façade",[L("Démoussage haute pression",85,6),L("Peinture façade",85,14),L("Déplacements",1,40)],"accepte",{chantier:J(8)}),
+  dv4=D("0404",c5,J(-6),"Rampe d'escalier en acier",[L("Fabrication rampe sur mesure",1,640),L("Pose et finitions",1,260)],"accepte",{chantier:J(15)}),
+  dv5=D("0405",c2,t>J(0)?plusJ(t,-20):J(-20),"Réparation du portail coulissant",[L("Diagnostic et soudures",5,48),L("Motorisation (fourniture)",1,310)],"envoye",{}),
+  dv6=D("0406",c1,t,"Clôture jardin",[L("Pose de 18 m de clôture rigide",18,42)],"brouillon",{});
+ base.ent.prochDev=407;
+ base.docs=[dv1,dv2,dv3,dv4,dv5,dv6];
+ const T=(titre,cl,dev,statut,debut,jours,heures,hJour)=>({id:uid(),titre,contactId:cl.id,devisId:dev?dev.id:"",statut,dateChantier:debut,jours,hJour:hJour==null?7:hJour,note:"",heures:heures||[]});
+ const H=(d,h,note,fac)=>({id:uid(),date:d,h,note:note||"",factureNum:fac||""});
+ const t1=T("Remplacement des gouttières",c1,dv1,"termine",J(-14),2,[H(J(-14),8,"Dépose","1287"),H(J(-13),7,"Pose","1287")]),
+  t2=T("Soudures sur remorque benne",c3,dv2,"encours",J(0),2,[H(J(0),6,"Renfort châssis")],4),
+  t3=T("Démoussage et peinture façade",c4,dv3,"afaire",J(8),3,[],4),
+  t4=T("Rampe d'escalier en acier",c5,dv4,"confirme",J(8),2,[],4),
+  t5=T("Réparation du portail coulissant",c2,null,"afaire","",1,[],3),
+  t6=T("Soudures divers (mars)",c3,null,"termine",J(-24),3,[H(J(-24),8,"","1286"),H(J(-23),8,"","1286"),H(J(-22),7.5,"","1286")]),
+  t7=T("Taille et évacuation de haie",c1,null,"encours",plusJ(lun,-3),3,[H(plusJ(lun,-3),7.5,"Taille"),H(plusJ(lun,-2),6,"Évacuation")],4);
+ base.travaux=[t1,t2,t3,t4,t5,t6,t7];
+ const F=(num,cl,date,ech,projet,lignes,devisNum,paie)=>({id:uid(),type:"facture",num,date,echeance:ech,contactId:cl.id,projet,periode:"",lignes,remise:0,paiements:paie||[],note:"",devisNum:devisNum||"",mode:"Virement"});
+ const P=(d,m)=>({date:d,montant:m,mode:"Virement"});
+ base.docs.push(
+  F("1286",c3,J(-20),J(-5),"Soudures divers (mars)",[L("Heures de chantier",23.5,40)],"",[P(J(-4),1128)]),
+  F("1287",c1,J(-12),J(6),"Remplacement des gouttières",dv1.lignes,"0401",[P(J(-1),600)]),
+  F("1288",c3,J(-5),J(10),"Heures de la semaine précédente",[L("Heures de chantier",34.5,40),L("Forfait consommables",15,4)],"",[]));
+ base.docs[base.docs.length-3].paiements=[P(J(-4),1128)];   // 1286 : payée en totalité (23,5 h × 40 × 1,2 = 1128 €)
+ base.docs.push(F("1285",c5,J(-35),J(-20),"Réparation vitrine",[L("Soudures et peinture",9,48)],"",[P(J(-18),518.4)]));
+ base.docs.sort((a,b)=>String(a.num).localeCompare(String(b.num)));
+ base.achats=[
+  {id:uid(),contactId:f1.id,date:J(-6),ref:"SN-4471",libelle:"Électrodes et fil de soudure",travailId:t2.id,montant:"186,40",echeance:J(9),payeLe:""},
+  {id:uid(),contactId:f2.id,date:J(-15),ref:"ML-902",libelle:"Zinc pour gouttières",travailId:t1.id,montant:"342,90",echeance:J(-1),payeLe:""},
+  {id:uid(),contactId:f1.id,date:J(-40),ref:"SN-4390",libelle:"Disques à tronçonner",montant:"74,00",echeance:J(-25),payeLe:J(-26)}];
+ base.versements=[{id:uid(),type:"urssaf",periode:"novembre 2026",pd:plusJ(t,-t.slice(8)*1+1-30).slice(0,8)+"01",date:J(-9),montant:310,note:"prélèvement"}];
+ base.contrats=[{id:uid(),titre:"Entretien des locaux",contactId:c3.id,mode:"heures",hMois:"20",prixH:"38",joursSem:[2,4],debut:t,fin:"2027-04-15",auto:"afaire",note:"",exclus:[]},{id:uid(),titre:"Nettoyage vitrines (hebdo)",contactId:c5.id,freq:"hebdo",jourSem:1,jourMois:1,debut:t,fin:"2027-04-15",auto:"confirme",jours:1,hJour:2,forfait:"60",note:"",exclus:[]}];
+ return base}
+
+const defaut=()=>donneesDemo();
+function charger(){try{const r=localStorage.getItem(CLE);if(r)return JSON.parse(r)}catch(e){stockageOk=false}return mem||defaut()}
+let db=charger();
+function normaliser(){db.contacts=db.contacts||[];db.docs=db.docs||[];db.achats=db.achats||[];db.travaux=db.travaux||[];db.versements=db.versements||[];db.contrats=db.contrats||[];if(db.ent.tauxH==null)db.ent.tauxH=40;if(db.ent.hJournee==null)db.ent.hJournee=8;if(db.ent.tauxCot==null)db.ent.tauxCot=21.2;if(db.ent.coutH==null)db.ent.coutH=0;db.achats.forEach(a=>{if(a.tvaTaux==null)a.tvaTaux=20});db.travaux.forEach(t=>{if(t.hJour==null)t.hJour=7})}
+normaliser();
+function sauver(){mem=db;try{localStorage.setItem(CLE,JSON.stringify(db))}catch(e){stockageOk=false}}
+const ent=()=>db.ent;
+const contact=id=>db.contacts.find(c=>c.id===id);
+const nomC=id=>{const c=contact(id);return c?c.nom:"—"};
+
+/* ---------- calculs ---------- */
+function tot(d){const ht=arr(d.lignes.reduce((s,l)=>s+num(l.q)*num(l.p),0));const rem=arr(num(d.remise));const net=arr(Math.max(ht-rem,0));const taux=num(d.tva!=null?d.tva:ent().tva);const tva=arr(net*taux/100);const ttc=arr(net+tva);return{ht,rem,net,taux,tva,ttc}}
+const paye=d=>arr((d.paiements||[]).reduce((s,p)=>s+num(p.montant),0));
+const reste=d=>arr(tot(d).ttc-paye(d));
+function etatFac(d){if(d.annulee)return"annulee";if(reste(d)<=0.005&&tot(d).ttc>0)return"payee";if(d.echeance&&d.echeance<jour())return"retard";if(paye(d)>0.005)return"partiel";return"attente"}
+const OUV=["attente","partiel","retard"];const ouverte=d=>OUV.includes(etatFac(d));
+const LIB={annulee:"Annulée",payee:"Payée",retard:"En retard",attente:"À percevoir",partiel:"Paiement partiel"};
+const CLS={annulee:"",payee:"ok",retard:"ko",attente:"att",partiel:"bleu"};
+const LIBD={brouillon:"Brouillon",envoye:"Envoyé",accepte:"Accepté",refuse:"Refusé"};
+const CLSD={brouillon:"",envoye:"att",accepte:"ok",refuse:"ko"};
+const docs=t=>db.docs.filter(d=>d.type===t).sort((a,b)=>String(b.num).localeCompare(String(a.num),"fr",{numeric:true}));
+
+/* ---------- interface ---------- */
+let onglet="accueil",filtre={devis:"tous",facture:"tous",achat:"tous",contact:"tous",travail:"actifs",decl:"mois"},rech="";
+// sur téléphone : 5 onglets en bas ; « À percevoir » et « Fournisseurs » s'ouvrent depuis l'accueil (sur ordinateur : tous dans le menu)
+const ONG=[["accueil","Accueil",1],["agenda","Agenda",1],["devis","Devis",1],["travaux","Travaux",1],["facture","Factures",1],["percevoir","À percevoir",0],["achat","Fournisseurs",0],["contact","Contacts",0],["decl","TVA",1],["contrat","Contrats",0]];
+function nav(){$("#nav").innerHTML='<div class="titre">Gestion</div>'+ONG.map(([k,l,m])=>`<button data-o="${k}" class="${onglet===k?"on":""} ${m?"":"pc"}">${l}</button>`).join("")}
+function bulles(t,liste){return'<div class="bulles">'+liste.map(([k,l,n,c])=>`<button class="bulle ${c||""} ${filtre[t]===k?"on":""}" data-f="${t}:${k}">${l}<b>${n}</b></button>`).join("")+"</div>"}
+function recherche(){return`<input class="recherche" id="rech" type="search" placeholder="Rechercher" value="${esc(rech)}">`}
+function haut(titre,btn){return(DEMO?'<div class="demo"><span>Version de démonstration : données fictives.</span><button class="btn petit" data-a="demoreset">Remettre à zéro</button></div>':"")+(["percevoir","achat","contact","contrat"].includes(onglet)?'<button class="btn petit retour" data-o="accueil">← Accueil</button>':"")+`<header class="haut"><h1>${titre}</h1>${btn||""}<button class="btn petit" data-a="reglages">Réglages</button></header>`+(stockageOk?"":'<div class="avert">Cet appareil ne garde pas les données : exporter une sauvegarde dans Réglages.</div>')}
+function match(txt){return !rech||txt.toLowerCase().includes(rech.toLowerCase())}
+
+function vue(){
+ nav();
+ const m=$("#main");
+ if(onglet==="accueil")m.innerHTML=vueAccueil();
+ else if(onglet==="agenda")m.innerHTML=vueAgenda();
+ else if(onglet==="decl")m.innerHTML=vueDecl();
+ else if(onglet==="contrat")m.innerHTML=vueContrats();
+ else if(onglet==="travaux")m.innerHTML=vueTravaux();
+ else if(onglet==="devis")m.innerHTML=vueDevis();
+ else if(onglet==="facture")m.innerHTML=vueFactures();
+ else if(onglet==="percevoir")m.innerHTML=vuePercevoir();
+ else if(onglet==="achat")m.innerHTML=vueAchats();
+ else m.innerHTML=vueContacts();
+ const r=$("#rech");if(r){r.oninput=()=>{rech=r.value;const p=r.selectionStart;vue();const n=$("#rech");n.focus();try{n.setSelectionRange(p,p)}catch(e){}}}
+}
+function fab(l,a){return`<button class="btn plein fab" data-a="${a}">${l}</button>`}
+
+const ecart=(a,b)=>Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/864e5);
+const hTot=t=>arr((t.heures||[]).reduce((s,h)=>s+num(h.h),0));
+const hAFact=t=>arr((t.heures||[]).filter(h=>!h.factureNum).reduce((s,h)=>s+num(h.h),0));
+const fh=n=>String(arr(n)).replace(".",",")+" h";
+const TRAV={afaire:"RDV à confirmer",confirme:"RDV confirmé",encours:"En cours",termine:"Terminé"},CLT={afaire:"jaune",confirme:"bleu",encours:"orange",termine:"ok"},CHT={afaire:"jaune",confirme:"bleu",encours:"orange",termine:"vert"};
+function tuile(go,l,v,s,c){return`<button class="tuile ${c||""}" data-go="${go}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s||"&nbsp;"}</div></button>`}
+function vueAccueil(){
+ const F=docs("facture"),E=d=>etatFac(d),ouvertes=F.filter(ouverte),ret=F.filter(d=>E(d)==="retard");
+ const aPerc=arr(ouvertes.reduce((s,d)=>s+reste(d),0)),aRet=arr(ret.reduce((s,d)=>s+reste(d),0));
+ const dv=docs("devis"),att=dv.filter(d=>d.statut==="brouillon"||d.statut==="envoye");
+ const tr=db.travaux.filter(t=>t.statut!=="termine");
+ const aPay=arr(db.achats.filter(a=>!a.payeLe).reduce((s,a)=>s+num(a.montant),0));
+ const mois=jour().slice(0,7),lun=plusJ(jour(),-((new Date().getDay()+6)%7));
+ const ca=arr(F.filter(d=>!d.annulee&&String(d.date).startsWith(mois)).reduce((s,d)=>s+tot(d).net,0));
+ const hs=arr(db.travaux.reduce((s,t)=>s+(t.heures||[]).filter(h=>h.date>=lun).reduce((x,h)=>x+num(h.h),0),0));
+ const dp=dispos(1)[0];
+ const taches=[];
+ ret.forEach(d=>taches.push([0,`doc:${d.id}`,`Facture ${esc(d.num)} — ${esc(nomC(d.contactId))}`,`en retard de ${ecart(d.echeance,jour())} j · ${eur(reste(d))}`,"ko","Relancer"]));
+ F.filter(d=>etatFac(d)==="partiel").forEach(d=>taches.push([0,`doc:${d.id}`,`Facture ${esc(d.num)} — ${esc(nomC(d.contactId))}`,`paiement partiel : reste ${eur(reste(d))} à percevoir`,"bleu","Relancer le solde"]));
+ dv.filter(d=>d.statut==="envoye"&&ecart(d.date,jour())>=15).forEach(d=>taches.push([1,`doc:${d.id}`,`Devis ${esc(d.num)} — ${esc(nomC(d.contactId))}`,`sans réponse depuis ${ecart(d.date,jour())} j`,"att","Relancer"]));
+ db.travaux.filter(t=>t.statut==="afaire"&&!t.dateChantier).forEach(t=>taches.push([2,`trav:${t.id}`,esc(t.titre),`${esc(nomC(t.contactId))} · rendez-vous à confirmer`,"jaune","Confirmer"]));
+ taches.sort((a,b)=>a[0]-b[0]);
+ return haut("Accueil")+
+ `<div class="rapide"><button class="btn plein" data-a="nouveau:devis">+ Devis</button><button class="btn plein" data-a="nouveau:facture">+ Facture</button><button class="btn plein" data-a="saisirh">+ Heures</button></div>`+
+ `<div class="tuiles">`+
+ tuile("percevoir","Reste à percevoir",eur(aPerc),aRet?`dont ${eur(aRet)} en retard`:`${ouvertes.length} facture${ouvertes.length>1?"s":""}`,aRet?"rouge":"orange")+
+ tuile("facture:retard","Factures en retard",ret.length,ret.length?"à relancer":"tout est à jour",ret.length?"rouge":"vert")+
+ tuile("devis:att","Devis en attente",att.length,"réponse du client",att.length?"orange":"")+
+ tuile("travaux:tous","Travaux à réaliser",tr.length,`${tr.filter(t=>t.statut==="encours").length} en cours · ${tr.filter(t=>t.statut==="afaire").length} à confirmer · ${tr.filter(t=>t.statut==="confirme").length} confirmés`,tr.length?"orange":"")+
+ tuile("agenda","Prochaine disponibilité",dp?jl(dp.debut):"—",(dp?`${dp.nb} jour${dp.nb>1?"s":""} libre${dp.nb>1?"s":""} de suite`:"agenda complet")+` · auj. ${fh(hParJour(false)[jour()]||0)}`,"bleu")+
+ tuile("achat:ap","Fournisseurs à payer",eur(aPay),`${db.achats.filter(a=>!a.payeLe).length} facture${db.achats.filter(a=>!a.payeLe).length>1?"s":""}`,aPay?"orange":"")+
+ tuile("facture:tous","Facturé ce mois (HT)",eur(ca),`${fh(hs)} cette semaine`,"")+
+ (()=>{const sv=filtre.decl,sr=declRef;filtre.decl="mois";declRef=jour();const c=calcDecl();filtre.decl=sv;declRef=sr;return tuile("decl","TVA du mois",(c.tva>=0?"":"+")+eur(Math.abs(c.tva)),c.tva>=0?"à reverser · CA à déclarer "+eur(c.ht):"crédit de TVA · CA à déclarer "+eur(c.ht),c.tva>0?"orange":"vert")})()+
+ tuile("contact:tous","Contacts",db.contacts.length,"clients et fournisseurs","")+
+ `</div><h2 class="sec">À faire</h2><div class="liste">${taches.length?taches.slice(0,8).map(t=>`<div class="ligne" data-o2="${t[1]}"><div class="g">${t[2]}</div><div class="d"><span class="etat ${t[4]}">${t[5]}</span></div><div class="s">${t[3]}</div><div></div></div>`).join(""):'<div class="vide">Rien à faire pour le moment</div>'}</div>`+
+ `<h2 class="sec">Prochains travaux</h2><div class="liste">${tr.length?tr.slice().sort((a,b)=>String(a.dateChantier||"9").localeCompare(String(b.dateChantier||"9"))).slice(0,4).map(t=>`<div class="ligne" data-o2="trav:${t.id}"><div class="g">${esc(t.titre)}</div><div class="d">${fh(hTot(t))}</div><div class="s">${esc(nomC(t.contactId))}${t.dateChantier?" · "+fd(t.dateChantier):""}</div><div style="text-align:right"><span class="etat ${CLT[t.statut]}">${TRAV[t.statut]}</span></div></div>`).join(""):'<div class="vide">Aucun travail en cours. Un devis accepté arrive ici.</div>'}</div>`;
+}
+function parClient(l){  // suivi par client : travaux, heures à facturer
+ if(!l.length)return'<div class="liste"><div class="vide">Aucun travail. Un devis accepté en crée un tout seul.</div></div>';
+ const g={};l.forEach(x=>(g[x.contactId]=g[x.contactId]||[]).push(x));
+ return Object.keys(g).sort((a,b)=>nomC(a).localeCompare(nomC(b),"fr")).map(id=>{const L=g[id],hf=arr(L.reduce((s,x)=>s+hAFact(x),0));
+  return`<div class="groupe"><h3><span>${esc(nomC(id))}</span><span style="font-weight:500;font-size:.85rem;color:var(--doux)">${L.length} travail${L.length>1?"ux":""}${hf?" · "+fh(hf)+" à facturer":""}</span></h3><div class="liste">${L.map(x=>`<div class="ligne" data-o2="trav:${x.id}"><div class="g">${esc(x.titre)}</div><div class="d">${fh(hTot(x))}${hAFact(x)&&hAFact(x)!==hTot(x)?` <span class="note">(${fh(hAFact(x))} à facturer)</span>`:""}</div><div class="s">${x.dateChantier?"chantier "+fd(x.dateChantier)+" · "+(parseInt(x.jours)||1)+" j":"rendez-vous à confirmer"}${x.devisId?" · devis "+esc((db.docs.find(d=>d.id===x.devisId)||{}).num||""):""}${(()=>{const m=margeT(x);return m.ca?` · marge <b style="color:${m.marge<0?"var(--ko)":"var(--ok)"}">${eur(m.marge)}</b> (${m.pct} %)`:""})()}</div><div style="text-align:right"><span class="etat ${CLT[x.statut]}">${TRAV[x.statut]}</span></div></div>`).join("")}</div></div>`}).join("")}
+function vueTravaux(){
+ const t=db.travaux.slice().sort((a,b)=>(a.statut==="termine")-(b.statut==="termine")||String(a.dateChantier||"9").localeCompare(String(b.dateChantier||"9")));
+ const f=filtre.travail,act=t.filter(x=>x.statut!=="termine");
+ const l=t.filter(x=>f==="tous"||(f==="actifs"&&x.statut!=="termine")||x.statut===f).filter(x=>match(x.titre+nomC(x.contactId)));
+ const hs=arr(db.travaux.reduce((s,x)=>s+hAFact(x),0));
+ return haut("Travaux")+`<div class="rapide"><button class="btn" data-o="contrat">Contrats récurrents (${db.contrats.length})</button></div>`+bulles("travail",[["tous","Tous",t.length],["afaire","RDV à confirmer",t.filter(x=>x.statut==="afaire").length,"jaune"],["confirme","RDV confirmé",t.filter(x=>x.statut==="confirme").length,"bleu"],["encours","En cours",t.filter(x=>x.statut==="encours").length,"orange"],["termine","Terminés",t.length-act.length,"vert"]])+
+ `<div class="total"><span>Heures à facturer : <b>${fh(hs)}</b></span>${(()=>{const M=t.map(margeT).filter(m=>m.ca),ca=arr(M.reduce((s,m)=>s+m.ca,0)),mg=arr(M.reduce((s,m)=>s+m.marge,0));return M.length?`<span>Marge réelle : <b>${eur(mg)}</b> sur ${eur(ca)} (${ca?Math.round(mg/ca*100):0} %)</span>`:""})()}</div>`+recherche()+
+ parClient(l)+fab("+ Nouveau travail","nouveau:travail");
+}
+const JSEM=["Dim","Lun","Mar","Mer","Jeu","Ven","Sam"];
+const joursTrav=()=>db.ent.joursTrav||[1,2,3,4,5];
+const travaille=d=>joursTrav().includes(new Date(d+"T12:00:00").getDay());
+const jl=d=>new Date(d+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"});
+function joursOcc(t){const r=[];if(!t.dateChantier)return r;let d=t.dateChantier,n=Math.max(1,parseInt(t.jours)||1),g=0;while(r.length<n&&g++<400){if(travaille(d))r.push(d);d=plusJ(d,1)}return r}
+function margeT(t){
+ const dv=t.devisId?db.docs.find(d=>d.id===t.devisId):null,hn=new Set((t.heures||[]).map(h=>h.factureNum).filter(Boolean));if(t.factForfait)hn.add(t.factForfait);
+ const F=docs("facture").filter(x=>!x.annulee&&((dv&&x.devisNum===dv.num)||hn.has(x.num)));
+ const fact=arr(F.reduce((s,x)=>s+tot(x).net,0)),prevu=dv?tot(dv).net:num(t.forfait),ca=fact||prevu;
+ const mat=arr(db.achats.filter(a=>a.travailId===t.id).reduce((s,a)=>{const tx=num(a.tvaTaux==null?20:a.tvaTaux);return s+num(a.montant)/(1+tx/100)},0));
+ const h=num(hTot(t)),mo=arr(h*num(db.ent.coutH)),cot=arr(ca*num(db.ent.tauxCot)/100),marge=arr(ca-mat-mo-cot);
+ return{ca,estPrevu:!fact&&!!prevu,mat,h,mo,cot,marge,pct:ca?Math.round(marge/ca*100):0,rh:h?arr(marge/h):0}}
+const capJ=()=>num(db.ent.hJournee)||8;
+const hJ=t=>t.hJour==null?7:num(t.hJour);
+function hParJour(inclureTermines){const m={},o=occupation(inclureTermines);Object.keys(o).forEach(d=>{m[d]=arr(o[d].reduce((s,t)=>s+hJ(t),0))});return m}
+function occupation(inclureTermines){const m={};db.travaux.forEach(t=>{if(t.statut==="termine"&&!inclureTermines)return;joursOcc(t).forEach(d=>(m[d]=m[d]||[]).push(t))});return m}
+function disposPartielles(n){const h=hParJour(false),r=[];let d=jour(),g=0;while(r.length<n&&g++<180){if(travaille(d)&&h[d]>0&&h[d]<capJ())r.push({date:d,prevu:h[d],reste:arr(capJ()-h[d])});d=plusJ(d,1)}return r}
+function dispos(n){const occ=occupation(false),res=[];let d=jour(),run=null,g=0;
+ while(res.length<n&&g++<180){if(travaille(d)){if(occ[d]){if(run){res.push(run);run=null}}else{if(run){run.fin=d;run.nb++}else run={debut:d,fin:d,nb:1}}}d=plusJ(d,1)}
+ if(run&&res.length<n)res.push(run);return res}
+let agMois=jour().slice(0,7);
+function panneauJour(d){
+ const L=occupation(true)[d]||[],tot=arr(L.reduce((s,t)=>s+hJ(t),0)),reste=arr(capJ()-tot);
+ modal(jl(d),`<div class="total"><span>Heures programmées : <b>${fh(tot)}</b></span><span>Journée de <b>${fh(capJ())}</b></span><span>${reste>=0?"Reste disponible : <b>"+fh(reste)+"</b>":"<b style='color:var(--ko)'>Dépassement de "+fh(-reste)+"</b>"}</span></div>
+ ${L.length?`<div class="liste">${L.map(t=>`<div class="ligne" data-o2="trav:${t.id}"><div class="g">${esc(t.titre)}</div><div class="d">${fh(hJ(t))}</div><div class="s">${esc(nomC(t.contactId))}</div><div style="text-align:right"><span class="etat ${CLT[t.statut]}">${TRAV[t.statut]}</span></div></div>`).join("")}</div>`:'<p class="note">Aucun chantier ce jour.</p>'}
+ <div class="actions"><button class="btn plein" data-a="nvjour:${d}">+ Chantier accepté (accord par téléphone)</button></div>
+ ${(()=>{const P=db.travaux.filter(t=>t.statut==="afaire"&&!t.dateChantier);return P.length?`<h3 style="margin-top:12px">Devis acceptés à placer ce jour</h3><div class="liste">${P.map(t=>`<div class="ligne" style="cursor:default"><div class="g">${esc(t.titre)}</div><div class="d">${fh(hJ(t))}/j</div><div class="s">${esc(nomC(t.contactId))}${t.devisId?" · devis "+esc((db.docs.find(x=>x.id===t.devisId)||{}).num||""):""}</div><div style="text-align:right"><button class="btn petit plein" data-a="placer:${t.id}|${d}">Placer ici</button></div></div>`).join("")}</div>`:""})()}`,null)}
+let declRef=jour();
+function bornes(){const m=filtre.decl,[a,mo]=declRef.split("-").map(Number);
+ if(m==="an")return{d:`${a}-01-01`,f:`${a}-12-31`,n:String(a)};
+ if(m==="trim"){const q=Math.floor((mo-1)/3),d0=new Date(a,q*3,1),f0=new Date(a,q*3+3,0),iso=x=>x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");return{d:iso(d0),f:iso(f0),n:`${q+1}${q?"e":"er"} trimestre ${a}`}}
+ const f0=new Date(a,mo,0);return{d:`${a}-${String(mo).padStart(2,"0")}-01`,f:`${a}-${String(mo).padStart(2,"0")}-${String(f0.getDate()).padStart(2,"0")}`,n:new Date(a,mo-1,1).toLocaleDateString("fr-FR",{month:"long",year:"numeric"})}}
+function calcDecl(){const b=bornes(),enc=[],ach=[];let ht=0,col=0,ttc=0,ded=0;
+ docs("facture").filter(x=>!x.annulee).forEach(x=>{const T=tot(x);if(!T.ttc)return;(x.paiements||[]).forEach(p=>{if(p.date>=b.d&&p.date<=b.f){const m=num(p.montant),h=m*T.net/T.ttc,v=m*T.tva/T.ttc;ht+=h;col+=v;ttc+=m;enc.push({x,date:p.date,m,h:arr(h),v:arr(v)})}})});
+ db.achats.filter(a=>a.date>=b.d&&a.date<=b.f).forEach(a=>{const t=num(a.tvaTaux==null?20:a.tvaTaux),m=num(a.montant),v=m*t/(100+t);ded+=v;ach.push({a,v:arr(v)})});
+ const cot=ht*num(db.ent.tauxCot)/100;
+ const vs=db.versements.filter(v=>v.pd>=b.d&&v.pd<=b.f),vt=arr(vs.filter(v=>v.type==="tva").reduce((s,v)=>s+num(v.montant),0)),vu=arr(vs.filter(v=>v.type==="urssaf").reduce((s,v)=>s+num(v.montant),0));
+ return{b,vs,vt,vu,enc,ach,ht:arr(ht),col:arr(col),ttc:arr(ttc),ded:arr(ded),tva:arr(col-ded),cot:arr(cot)}}
+function vueDecl(){const c=calcDecl(),m=filtre.decl;
+ return haut("TVA et URSSAF")+bulles("decl",[["mois","Mois",""],["trim","Trimestre",""],["an","Année",""]])+
+ `<div class="mois"><button class="btn petit" data-dm="-1">‹</button><b>${c.b.n}</b><button class="btn petit" data-dm="1">›</button><button class="btn petit" data-dm="0">Aujourd'hui</button></div>`+
+ `<div class="rapide"><button class="btn plein" data-a="nvencaiss">+ Encaissement</button><button class="btn plein" data-a="nvvers">+ Paiement URSSAF / TVA</button></div>`+
+ `<div class="bloc"><h3>TVA</h3><div class="liste"><div class="ligne" style="cursor:default"><div class="g">TVA collectée (sur les encaissements)</div><div class="d">${eur(c.col)}</div><div class="s">${c.enc.length} règlement${c.enc.length>1?"s":""} reçu${c.enc.length>1?"s":""}</div><div></div></div>
+ <div class="ligne" style="cursor:default"><div class="g">TVA déductible (achats fournisseurs)</div><div class="d">− ${eur(c.ded)}</div><div class="s">${c.ach.length} facture${c.ach.length>1?"s":""} fournisseur</div><div></div></div>
+ <div class="ligne" style="cursor:default;font-weight:700"><div class="g">${c.tva>=0?"TVA à reverser à l'État":"Crédit de TVA (à rembourser ou à reporter)"}</div><div class="d" style="color:${c.tva>=0?"var(--ko)":"var(--ok)"}">${eur(Math.abs(c.tva))}</div><div></div><div></div></div>
+ <div class="ligne" style="cursor:default"><div class="g">Déjà versé à l'État (TVA)</div><div class="d">${eur(c.vt)}</div><div></div><div></div></div>
+ <div class="ligne" style="cursor:default;font-weight:700"><div class="g">${c.tva-c.vt>0.005?"Reste à payer":c.tva-c.vt<-0.005?"Versé en trop":"Soldé"}</div><div class="d">${eur(Math.abs(arr(c.tva-c.vt)))}</div><div></div><div></div></div></div>
+ <p class="note">TVA sur les encaissements : seule la part de TVA des sommes réellement reçues est comptée. La TVA déductible est comptée à la date de la facture fournisseur.</p></div>`+
+ `<div class="bloc"><h3>Déclaration URSSAF</h3><div class="liste"><div class="ligne" style="cursor:default"><div class="g">Chiffre d'affaires à déclarer (HT encaissé)</div><div class="d"><b>${eur(c.ht)}</b></div><div class="s">à saisir sur autoentrepreneur.urssaf.fr</div><div></div></div>
+ <div class="ligne" style="cursor:default"><div class="g">Cotisations estimées à ${String(num(db.ent.tauxCot)).replace(".",",")} %</div><div class="d">${eur(c.cot)}</div><div class="s">taux modifiable dans Réglages</div><div></div></div>
+ <div class="ligne" style="cursor:default"><div class="g">Déjà versé à l'URSSAF</div><div class="d">${eur(c.vu)}</div><div></div><div></div></div>
+ <div class="ligne" style="cursor:default;font-weight:700"><div class="g">${c.cot-c.vu>0.005?"Reste à payer":c.cot-c.vu<-0.005?"Versé en trop":"Soldé"}</div><div class="d">${eur(Math.abs(arr(c.cot-c.vu)))}</div><div></div><div></div></div></div>
+ <p class="note">Le chiffre d'affaires déclaré est l'argent réellement encaissé (hors TVA), pas le montant facturé. Le taux de cotisations dépend de l'activité : à vérifier avec l'URSSAF.</p></div>`+
+ `<h2 class="sec">Paiements effectués (URSSAF et TVA)</h2><div class="liste">${c.vs.length?c.vs.slice().sort((a,b)=>a.date<b.date?-1:1).map(v=>`<div class="ligne" data-o2="vers:${v.id}"><div class="g">${v.type==="tva"?"TVA":"URSSAF"} — ${esc(v.periode||"")}</div><div class="d">${eur(num(v.montant))}</div><div class="s">payé le ${fd(v.date)}${v.note?" · "+esc(v.note):""}</div><div style="text-align:right"><button class="btn petit danger" data-a="supvers:${v.id}">×</button></div></div>`).join(""):'<div class="vide">Aucun paiement enregistré pour cette période</div>'}</div>`+
+ `<h2 class="sec">Détail des encaissements</h2><div class="liste">${c.enc.length?c.enc.sort((a,b)=>a.date<b.date?-1:1).map(e=>`<div class="ligne" data-o2="doc:${e.x.id}"><div class="g">Facture ${esc(e.x.num)} — ${esc(nomC(e.x.contactId))}</div><div class="d">${eur(e.m)}</div><div class="s">${fd(e.date)} · HT ${eur(e.h)} · TVA ${eur(e.v)}</div><div></div></div>`).join(""):'<div class="vide">Aucun encaissement sur la période</div>'}</div>`+
+ `<h2 class="sec">Détail des achats</h2><div class="liste">${c.ach.length?c.ach.map(e=>`<div class="ligne" data-o2="achat:${e.a.id}"><div class="g">${esc(nomC(e.a.contactId))}${e.a.ref?" — "+esc(e.a.ref):""}</div><div class="d">${eur(num(e.a.montant))}</div><div class="s">${fd(e.a.date)} · TVA récupérable ${eur(e.v)}</div><div></div></div>`).join(""):'<div class="vide">Aucun achat sur la période</div>'}</div>`}
+function formEncaissement(){
+ const O=docs("facture").filter(ouverte).sort((a,b)=>String(a.num).localeCompare(String(b.num)));
+ if(!O.length){modal("Encaissement","<p>Aucune facture à percevoir.</p>",null);return}
+ modal("Nouvel encaissement",`<div class="bloc"><div class="gr"><div class="l"><label>Facture concernée</label><select id="en-f">${O.map(x=>`<option value="${x.id}" data-r="${reste(x)}">${esc(x.num)} — ${esc(nomC(x.contactId))} — reste ${eur(reste(x))}</option>`).join("")}</select></div>
+  <div><label>Montant reçu (€)</label><input id="en-m" inputmode="decimal" value="${String(reste(O[0])).replace(".",",")}"></div><div><label>Date</label><input id="en-d" type="date" value="${jour()}"></div>
+  <div class="l"><label>Mode</label><select id="en-mo"><option>Virement</option><option>Chèque</option><option>Espèces</option><option>Carte</option></select></div></div>
+  <p class="note">Le montant est proposé d'après le reste à payer ; le modifier pour un paiement partiel.</p></div>`,()=>{
+  const f=db.docs.find(x=>x.id===$("#en-f").value),m=num($("#en-m").value);if(!f||m<=0){alert("Indiquer le montant reçu.");return}
+  f.paiements=f.paiements||[];f.paiements.push({date:$("#en-d").value||jour(),montant:m,mode:$("#en-mo").value});sauver();fermer()},"Enregistrer l'encaissement");
+ $("#en-f").onchange=e=>{$("#en-m").value=String(e.target.selectedOptions[0].dataset.r).replace(".",",")}}
+function formVersement(v){
+ const c=calcDecl(),ex=v&&typeof v==="object"?v:null;
+ modal("Paiement URSSAF / TVA",`<div class="bloc"><div class="gr"><div class="l"><label>Pour</label><select id="vs-t"><option value="urssaf" ${ex&&ex.type==="urssaf"?"selected":""}>URSSAF (cotisations)</option><option value="tva" ${ex&&ex.type==="tva"?"selected":""}>TVA</option></select></div>
+  <div class="l"><label>Période concernée</label><input id="vs-p" value="${esc(ex?ex.periode:c.b.n)}" readonly></div>
+  <div><label>Montant payé (€)</label><input id="vs-m" inputmode="decimal" value="${String(ex?num(ex.montant):arr(c.cot-c.vu>0?c.cot-c.vu:0)).replace(".",",")}"></div><div><label>Date de paiement</label><input id="vs-d" type="date" value="${ex?ex.date:jour()}"></div>
+  <div class="l"><label>Note (facultatif)</label><input id="vs-n" placeholder="ex. prélèvement, virement" value="${ex?esc(ex.note||""):""}"></div></div></div>`,()=>{
+  const m=num($("#vs-m").value);if(m<=0){alert("Indiquer le montant payé.");return}
+  const o={id:ex?ex.id:uid(),type:$("#vs-t").value,periode:ex?ex.periode:c.b.n,pd:ex?ex.pd:c.b.d,date:$("#vs-d").value||jour(),montant:m,note:$("#vs-n").value.trim()};if(ex)db.versements[db.versements.findIndex(x=>x.id===ex.id)]=o;else db.versements.push(o);sauver();fermer()},"Enregistrer");
+ $("#vs-t").onchange=e=>{if(ex)return;const x=calcDecl();$("#vs-m").value=String(arr(Math.max(e.target.value==="tva"?x.tva-x.vt:x.cot-x.vu,0))).replace(".",",")}}
+const FREQ={hebdo:"Toutes les semaines",quinz:"Toutes les 2 semaines",mens:"Tous les mois",trim:"Tous les 3 mois"};
+function datesContrat(c,jusqua){
+ const r=[],ex=c.exclus||[];if(!c.debut)return r;let g=0;
+ const prochain=(i)=>{if(c.freq==="hebdo"||c.freq==="quinz"){const pas=c.freq==="hebdo"?7:14;let d=c.debut;const w=num(c.jourSem);while(new Date(d+"T12:00:00").getDay()!==w)d=plusJ(d,1);return plusJ(d,pas*i)}
+  const mo=c.freq==="trim"?3:1,[a,m]=c.debut.split("-").map(Number),j=Math.max(1,Math.min(28,parseInt(c.jourMois)||1));let x=new Date(a,m-1+mo*i,j),iso=x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");if(i===0&&iso<c.debut){x=new Date(a,m-1+mo,j);iso=x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")}return iso};
+ for(let i=0;g++<400;i++){const dt=prochain(i);if(dt>jusqua||(c.fin&&dt>c.fin))break;if(dt>=jour()&&!ex.includes(dt))r.push(dt)}return r}
+const JN=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+const limContrat=c=>c.fin?(c.fin<plusJ(jour(),730)?c.fin:plusJ(jour(),730)):plusJ(jour(),92);
+// contrat « heures par mois » : une enveloppe d'heures chaque mois, répartie sur les jours de passage choisis (ou à placer)
+function passagesHeures(c){
+ const out=[],lim=limContrat(c),ex=c.exclus||[];if(!c.debut)return out;const js=(c.joursSem||[]).map(Number);
+ let [a,m]=c.debut.split("-").map(Number),g=0;
+ while(g++<30){const m0=`${a}-${String(m).padStart(2,"0")}`;if(`${m0}-01`>lim)break;
+  const nbj=new Date(a,m,0).getDate(),dates=[];
+  if(js.length)for(let k=1;k<=nbj;k++){const dt=`${m0}-${String(k).padStart(2,"0")}`;if(js.includes(new Date(dt+"T12:00:00").getDay()))dates.push(dt)}  // tous les jours de passage du mois : l'heure par passage reste la même, un mois entamé est proratisé
+  const H=num(c.hMois);
+  if(js.length){dates.forEach(dt=>{if(dt>=c.debut&&dt<=lim&&!(c.fin&&dt>c.fin)&&dt>=jour()&&!ex.includes(dt))out.push({cle:dt,date:dt,h:arr(H/dates.length)})})}
+  else if(`${m0}-${String(nbj).padStart(2,"0")}`>=jour()&&!ex.includes(m0+"-00"))out.push({cle:m0+"-00",date:"",h:H,mois:m0});
+  m++;if(m>12){m=1;a++}}
+ return out}
+function planContrat(c){ // liste des passages prévus (date de repère, date, heures, prix)
+ if(c.mode==="heures")return passagesHeures(c).map(p=>({cle:p.cle,date:p.date,h:p.h,prix:arr(p.h*num(c.prixH)),mois:p.mois}));
+ return datesContrat(c,limContrat(c)).map(dt=>({cle:dt,date:dt,h:null,prix:c.forfait===""||c.forfait==null?"":num(c.forfait)}))}
+function genererContrats(){ // prépare tous les passages à venir ; à confirmer ou modifier ensuite
+ let n=0;
+ db.contrats.forEach(c=>{planContrat(c).forEach(p=>{if(db.travaux.some(t=>t.contratId===c.id&&t.contratDate===p.cle))return;let dc=p.date,g=0;if(dc)while(!travaille(dc)&&g++<7)dc=plusJ(dc,1);
+  const hj=c.mode==="heures"?p.h:(c.hJour==null?7:num(c.hJour));
+  db.travaux.push({id:uid(),titre:c.titre+(p.mois?" — "+new Date(p.mois+"-01T12:00:00").toLocaleDateString("fr-FR",{month:"long"}):""),contactId:c.contactId,devisId:"",statut:c.auto==="confirme"&&dc?"confirme":"afaire",dateChantier:dc,jours:c.mode==="heures"?1:(parseInt(c.jours)||1),hJour:hj,forfait:p.prix,note:c.note||"",heures:[],contratId:c.id,contratDate:p.cle});n++})});
+ if(n)sauver();return n}
+let edK=null;
+function resContrat(k){
+ if(k.fin&&k.debut&&k.fin<k.debut)return"<b>La date de fin est avant la date de début.</b>";
+ const P=k.debut?planContrat(k):[],tH=arr(P.reduce((s,p)=>s+(p.h==null?num(k.hJour)*(parseInt(k.jours)||1):p.h),0)),tP=arr(P.reduce((s,p)=>s+num(p.prix),0));
+ return"<b>Résumé :</b> "+(P.length?`${P.length} passage${P.length>1?"s":""} prévu${P.length>1?"s":""}${k.fin?" jusqu'au "+fd(k.fin):" sur les 3 prochains mois"} · ${fh(tH)}${tP?" · "+eur(tP)+" HT":""}`:"renseigner les champs pour voir les passages prévus")}
+function formContrat(c,garde){
+ if(!garde)edK=c?JSON.parse(JSON.stringify(c)):{id:uid(),titre:"",contactId:"",mode:"passage",freq:"hebdo",jourSem:1,jourMois:1,joursSem:[1],hMois:"",prixH:num(ent().tauxH)||"",debut:jour(),fin:"",jours:1,hJour:7,forfait:"",note:"",auto:"afaire",neuf:true};const k=edK;
+ if(!k.mode)k.mode="passage";if(!k.joursSem)k.joursSem=[];
+ const sel=(a,l,o)=>`<div><label>${l}</label><select data-ct="${a}">${o}</select></div>`,inp=(a,l,ph,t)=>`<div><label>${l}</label><input data-ct="${a}" ${t||""} placeholder="${ph||""}" value="${esc(k[a]==null?"":String(k[a]).replace(".",","))}"></div>`;
+ const hm=k.mode==="heures";
+ modal(k.neuf?"Nouveau contrat":k.titre,`<div class="bloc"><div class="gr">
+  <div class="l"><label>1. Client (entreprise)</label><select data-ct="contactId">${optContacts("client",k.contactId)}</select></div>
+  <div class="l"><label>Intitulé</label><input data-ct="titre" value="${esc(k.titre)}" placeholder="ex. Entretien des locaux"></div>
+  <div class="l"><label>2. Type de contrat</label><div style="display:flex;gap:8px"><button type="button" class="btn ${hm?"":"plein"}" style="flex:1" data-a="ctmode:passage">Passages réguliers</button><button type="button" class="btn ${hm?"plein":""}" style="flex:1" data-a="ctmode:heures">Heures par mois</button></div></div>
+  ${hm?`${inp("hMois","3. Heures par mois","ex. 20",'inputmode="decimal"')}${inp("prixH","Prix de l'heure (€ HT)","",'inputmode="decimal"')}
+   <div class="l"><label>Jours de passage (la répartition se fait toute seule)</label><div style="display:flex;gap:10px;flex-wrap:wrap">${[1,2,3,4,5,6,0].map(j=>`<label style="display:flex;gap:4px;align-items:center;margin:0;font-size:.9rem;color:var(--texte)"><input type="checkbox" style="width:auto" data-ctj="${j}" ${k.joursSem.map(Number).includes(j)?"checked":""}>${JN[j].slice(0,3)}.</label>`).join("")}</div><div class="note">Aucun jour coché : un chantier d'heures par mois, à placer dans l'agenda.</div></div>`
+  :`${sel("freq","3. Fréquence",Object.keys(FREQ).map(x=>`<option value="${x}" ${k.freq===x?"selected":""}>${FREQ[x]}</option>`).join(""))}
+   ${k.freq==="hebdo"||k.freq==="quinz"?sel("jourSem","Jour de passage",[1,2,3,4,5,6,0].map(j=>`<option value="${j}" ${num(k.jourSem)===j?"selected":""}>${JN[j]}</option>`).join("")):inp("jourMois","Jour du mois (1 à 28)","1",'inputmode="numeric"')}
+   ${inp("jours","Durée d'un passage (jours)","1",'inputmode="numeric"')}${inp("hJour","Heures par jour","7",'inputmode="decimal"')}${inp("forfait","Prix d'un passage (€ HT)","facultatif",'inputmode="decimal"')}`}
+  <div><label>4. Début</label><input type="date" data-ct="debut" value="${k.debut||""}"></div><div><label>Fin (facultatif)</label><input type="date" data-ct="fin" value="${k.fin||""}"></div>
+  ${sel("auto","Les passages sont",`<option value="afaire" ${k.auto!=="confirme"?"selected":""}>à confirmer un par un</option><option value="confirme" ${k.auto==="confirme"?"selected":""}>confirmés d'office (contrat signé)</option>`)}
+  <div class="l"><label>Note</label><textarea data-ct="note">${esc(k.note||"")}</textarea></div></div>
+  <div id="ct-res" class="avert" style="background:var(--blf);color:var(--bl)">${resContrat(k)}</div>
+  <p class="note">Les passages se placent tout seuls dans l'agenda. Chacun reste modifiable ou supprimable.</p></div>
+  ${!k.neuf?`<div class="actions">${db.travaux.some(t=>t.contratId===k.id&&t.statut==="afaire")?'<button class="btn plein" data-a="validercontrat">Valider tous les passages à venir</button>':""}<button class="btn danger" data-a="suprcontrat">Supprimer le contrat</button></div>`:""}`,()=>{
+  if(!k.titre.trim()){alert("Indiquer l'intitulé du contrat.");return}if(!k.contactId){alert("Choisir un client.");return}if(!k.debut){alert("Indiquer la date de début.");return}
+  if(k.mode==="heures"&&num(k.hMois)<=0){alert("Indiquer le nombre d'heures par mois.");return}
+  if(k.fin&&k.fin<k.debut){alert("La date de fin est avant la date de début.");return}
+  const o={...k};delete o.neuf;const i=db.contrats.findIndex(x=>x.id===k.id);
+  if(i>=0)db.travaux=db.travaux.filter(t=>!(t.contratId===k.id&&!(t.heures||[]).length&&(t.statut==="afaire"||(k.fin&&String(t.contratDate||t.dateChantier).slice(0,10)>k.fin))));  // passages non confirmés recalculés ; passages confirmés après la nouvelle fin retirés
+  if(i>=0)db.contrats[i]=o;else db.contrats.push(o);genererContrats();sauver();fermer()},"Enregistrer")}
+function vueContrats(){
+ return haut("Contrats")+`<div class="liste">${db.contrats.length?db.contrats.map(c=>{const n=db.travaux.filter(t=>t.contratId===c.id&&t.statut!=="termine").length;return`<div class="ligne" data-o2="contrat:${c.id}"><div class="g">${esc(c.titre)}</div><div class="d">${c.mode==="heures"?fh(num(c.hMois))+" / mois":(c.forfait!==""&&c.forfait!=null?eur(num(c.forfait))+" HT":"")}</div><div class="s">${esc(nomC(c.contactId))} · ${c.mode==="heures"?(c.prixH?eur(num(c.prixH))+" / h":"heures par mois"):FREQ[c.freq].toLowerCase()}${c.fin?" jusqu'au "+fd(c.fin):""}</div><div style="text-align:right"><span class="etat bleu">${n} passage${n>1?"s":""} prévu${n>1?"s":""}</span></div></div>`}).join(""):'<div class="vide">Aucun contrat. Un contrat prépare tout seul les rendez-vous qui reviennent.</div>'}</div>`+fab("+ Nouveau contrat","nouveau:contrat")}
+function semainesAVenir(){const W=[];let lun=plusJ(jour(),-((new Date(jour()+"T12:00:00").getDay()+6)%7));
+ for(let i=0;i<4;i++){const a=plusJ(lun,i*7),b=plusJ(a,6),l=db.travaux.filter(t=>t.statut!=="termine"&&t.dateChantier&&joursOcc(t).some(x=>x>=a&&x<=b)||(t.statut!=="termine"&&t.dateChantier>=a&&t.dateChantier<=b)).filter((t,ix,ar)=>ar.indexOf(t)===ix).sort((x,y)=>x.dateChantier<y.dateChantier?-1:1);W.push({a,b,l})}return W}
+function blocSemaines(){const W=semainesAVenir(),n=W.reduce((s,w)=>s+w.l.filter(t=>t.statut==="afaire").length,0);
+ return`<div class="bloc"><h3>Semaines à venir</h3>${W.map(w=>`<div style="margin:6px 0"><b>Semaine du ${fd(w.a).slice(0,5)} au ${fd(w.b).slice(0,5)}</b> <span class="note">${w.l.length?arr(w.l.reduce((s,t)=>s+hJ(t)*Math.max(1,joursOcc(t).filter(x=>x>=w.a&&x<=w.b).length),0))+" h":""}</span>
+  ${w.l.length?w.l.map(t=>`<div class="ligne" style="padding:6px 0"><div class="g" data-o2="trav:${t.id}" style="cursor:pointer">${esc(t.titre)}<div class="note">${jl(t.dateChantier)} · ${esc(nomC(t.contactId))}</div></div><div style="text-align:right">${t.statut==="afaire"?`<button class="btn petit plein" data-a="valider:${t.id}">Valider</button>`:`<span class="etat ${CLT[t.statut]}">${TRAV[t.statut]}</span>`}</div></div>`).join(""):'<div class="note">Rien de prévu</div>'}</div>`).join("")}
+  ${n?`<div class="actions"><button class="btn" data-a="validertout">Tout valider (${n})</button></div>`:""}<p class="note">Toucher un rendez-vous pour le modifier (date, durée, heures…). « Valider » le passe en bleu.</p></div>`}
+function vueAgenda(){
+ const occ=occupation(true),hj=hParJour(true),[an,mo]=agMois.split("-").map(Number),prem=`${agMois}-01`,dec=(new Date(prem+"T12:00:00").getDay()+6)%7,nb=new Date(an,mo,0).getDate();
+ const D=dispos(4),nom=new Date(prem+"T12:00:00").toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
+ let c="";for(let i=0;i<dec;i++)c+='<div></div>';
+ for(let j=1;j<=nb;j++){const d=`${agMois}-${String(j).padStart(2,"0")}`,L=occ[d]||[];
+  c+=`<div class="jc ${travaille(d)?"":"we"} ${d===jour()?"auj":""}" data-jour="${d}"><div class="n">${j}${hj[d]?`<span class="hj ${hj[d]>capJ()?"sur":hj[d]>=capJ()?"plein":""}">${fh(hj[d]).replace(" h","h")}</span>`:""}</div>${L.slice(0,3).map(t=>`<span class="ch ${CHT[t.statut]}">${esc(t.titre)}</span>`).join("")}</div>`}
+ const duMois=db.travaux.filter(t=>joursOcc(t).some(d=>d.startsWith(agMois)));
+ // totaux d'heures : par semaine et pour le mois
+ const sem=[];{let lun=plusJ(prem,-dec),tm=0,cm=0;while(lun<=`${agMois}-${String(nb).padStart(2,"0")}`){let h=0,c=0;for(let i=0;i<7;i++){const x=plusJ(lun,i);if(!x.startsWith(agMois))continue;h+=hj[x]||0;if(travaille(x))c+=capJ()}
+  const fin=plusJ(lun,6);sem.push({lun,fin,h:arr(h),c});tm+=h;cm+=c;lun=plusJ(lun,7)}sem.tot=arr(tm);sem.cap=cm}
+ return haut("Agenda")+blocSemaines()+
+ `<div class="bloc"><h3>Prochaines disponibilités</h3>${D.length?D.map(r=>`<div class="ligne" style="cursor:default;padding:6px 0"><div class="g">${r.nb>1?"Du "+jl(r.debut)+" au "+jl(r.fin):jl(r.debut)}</div><div class="d">${r.nb} jour${r.nb>1?"s":""}</div></div>`).join(""):'<p class="note">Aucune disponibilité dans les 6 prochains mois.</p>'}
+  ${(()=>{const P=disposPartielles(4);return P.length?`<h3 style="margin-top:10px">Journées à compléter</h3>`+P.map(r=>`<div class="ligne" data-jour="${r.date}" style="padding:6px 0"><div class="g">${jl(r.date)}</div><div class="d">${fh(r.reste)} libres <span class="note">(${fh(r.prevu)} programmées)</span></div></div>`).join(""):""})()}
+  <p class="note">Un jour libre = aucun chantier. Les heures en bleu sont les heures programmées dans la journée (vert = journée pleine, rouge = dépassement). Appuyer sur un jour pour voir le détail ou y ajouter un chantier.</p></div>`+
+ `<div class="mois"><button class="btn petit" data-mois="-1">‹</button><b>${nom}</b><button class="btn petit" data-mois="1">›</button><button class="btn petit" data-mois="0">Aujourd'hui</button></div>`+
+ `<div class="cal">${["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"].map(x=>`<div class="et">${x}</div>`).join("")}${c}</div>`+
+ `<div class="legende"><span><span class="ch jaune" style="display:inline-block">RDV à confirmer</span></span><span><span class="ch bleu" style="display:inline-block">RDV confirmé</span></span><span><span class="ch orange" style="display:inline-block">En cours</span></span><span><span class="ch vert" style="display:inline-block">Terminé</span></span></div>`+
+ `<h2 class="sec">Heures programmées</h2><div class="liste">${sem.map(w=>{const p=w.c?Math.round(w.h/w.c*100):0;return`<div class="ligne" style="cursor:default"><div class="g">Semaine du ${fd(w.lun).slice(0,5)} au ${fd(w.fin).slice(0,5)}</div><div class="d">${fh(w.h)}</div><div class="s">sur ${fh(w.c)} disponibles</div><div style="text-align:right"><span class="etat ${w.h>w.c?"ko":p>=100?"ok":"bleu"}">${p} %</span></div></div>`}).join("")}<div class="ligne" style="cursor:default;font-weight:700"><div class="g">Total ${nom}</div><div class="d">${fh(sem.tot)}</div><div class="s">sur ${fh(sem.cap)} disponibles</div><div></div></div></div>`+
+ `<h2 class="sec">Chantiers du mois</h2><div class="liste">${duMois.length?duMois.map(t=>`<div class="ligne" data-o2="trav:${t.id}"><div class="g">${esc(t.titre)}</div><div class="d"><span class="etat ${CLT[t.statut]}">${TRAV[t.statut]}</span></div><div class="s">${esc(nomC(t.contactId))} · ${t.dateChantier?fd(t.dateChantier)+" · "+(parseInt(t.jours)||1)+" jour"+((parseInt(t.jours)||1)>1?"s":""):"sans date"}</div><div></div></div>`).join(""):'<div class="vide">Aucun chantier ce mois-ci</div>'}</div>`;
+}
+function vueDevis(){
+ const t=docs("devis");const att=t.filter(d=>d.statut==="brouillon"||d.statut==="envoye");
+ const f=filtre.devis;
+ const l=t.filter(d=>f==="tous"||(f==="att"&&att.includes(d))||d.statut===f).filter(d=>match(d.num+nomC(d.contactId)+(d.projet||"")));
+ return haut("Devis")+bulles("devis",[["tous","Tous",t.length],["att","En attente",att.length,"orange"],["accepte","Acceptés",t.filter(d=>d.statut==="accepte").length,"vert"],["refuse","Refusés",t.filter(d=>d.statut==="refuse").length]])+recherche()+
+ `<div class="liste">${l.length?l.map(d=>`<div class="ligne" data-o2="doc:${d.id}"><div class="g">Devis ${esc(d.num)} — ${esc(nomC(d.contactId))}</div><div class="d">${eur(tot(d).ttc)}</div><div class="s">${fd(d.date)}${d.projet?" · "+esc(d.projet):""}${d.factureNum?" · facture "+esc(d.factureNum):""}</div><div style="text-align:right"><span class="etat ${CLSD[d.statut]}">${LIBD[d.statut]}</span></div></div>`).join(""):'<div class="vide">Aucun devis</div>'}</div>`+fab("+ Nouveau devis","nouveau:devis");
+}
+function vueFactures(){
+ const t=docs("facture");const f=filtre.facture;const e=d=>etatFac(d);
+ const an=String(new Date().getFullYear());const ann=t.filter(d=>!d.annulee&&String(d.date).startsWith(an));
+ const A=ann.reduce((s,d)=>{const x=tot(d);s.ht+=x.net;s.tva+=x.tva;s.ttc+=x.ttc;return s},{ht:0,tva:0,ttc:0});
+ const l=t.filter(d=>f==="tous"||e(d)===f).filter(d=>match(d.num+nomC(d.contactId)+(d.projet||"")));
+ return haut("Factures")+bulles("facture",[["tous","Toutes",t.length],["attente","À percevoir",t.filter(d=>e(d)==="attente").length,"orange"],["partiel","Partiels",t.filter(d=>e(d)==="partiel").length,"bleu"],["retard","En retard",t.filter(d=>e(d)==="retard").length,"rouge"],["payee","Payées",t.filter(d=>e(d)==="payee").length,"vert"]])+
+ `<div class="total"><span>Total ${an} : HT <b>${eur(A.ht)}</b></span><span>TVA <b>${eur(A.tva)}</b></span><span>TTC <b>${eur(A.ttc)}</b></span></div>`+recherche()+
+ tabFact(l)+`<div class="liste mob">${l.length?l.map(d=>`<div class="ligne" data-o2="doc:${d.id}"><div class="g">Facture ${esc(d.num)} — ${esc(nomC(d.contactId))}</div><div class="d">${eur(tot(d).ttc)}</div><div class="s">${fd(d.date)}${d.periode?" · "+esc(d.periode):""}${ouverte(d)?" · échéance "+fd(d.echeance):""}${paye(d)>0&&ouverte(d)?" · reçu "+eur(paye(d))+", reste "+eur(reste(d)):""}</div><div style="text-align:right"><span class="etat ${CLS[e(d)]}">${LIB[e(d)]}</span></div></div>`).join(""):'<div class="vide">Aucune facture</div>'}</div>`+fab("+ Nouvelle facture","nouveau:facture");
+}
+function tabFact(l){  // sur grand écran : tableau comme son suivi de factures
+ if(!l.length)return"";const S=l.filter(d=>!d.annulee).reduce((a,d)=>{const x=tot(d);a.ht+=x.net;a.tva+=x.tva;a.ttc+=x.ttc;return a},{ht:0,tva:0,ttc:0});
+ return`<div class="pcv"><table class="tab"><thead><tr><th>N°</th><th>Client</th><th>Devis</th><th class="r">HT</th><th class="r">TVA</th><th class="r">TTC</th><th>Période</th><th>Date</th><th>Échéance</th><th>Paiement</th><th>Réglé</th></tr></thead><tbody>
+ ${l.map(d=>{const x=tot(d),e=etatFac(d);return`<tr data-o2="doc:${d.id}"><td><b>${esc(d.num)}</b></td><td>${esc(nomC(d.contactId))}</td><td>${esc(d.devisNum||"sans")}</td><td class="r">${eur(x.net)}</td><td class="r">${eur(x.tva)}</td><td class="r">${eur(x.ttc)}</td><td>${esc(d.periode||"")}</td><td>${fd(d.date)}</td><td>${fd(d.echeance)}</td><td>${esc(d.mode||"")}</td><td><span class="etat ${CLS[e]}">${LIB[e]}</span></td></tr>`}).join("")}</tbody>
+ <tfoot><tr><td colspan="3">Total</td><td class="r">${eur(S.ht)}</td><td class="r">${eur(S.tva)}</td><td class="r">${eur(S.ttc)}</td><td colspan="5"></td></tr></tfoot></table></div>`}
+function vuePercevoir(){
+ const t=docs("facture").filter(ouverte);
+ const tt=arr(t.reduce((s,d)=>s+reste(d),0)),rt=arr(t.filter(d=>etatFac(d)==="retard").reduce((s,d)=>s+reste(d),0));
+ const g={};t.forEach(d=>{(g[d.contactId]=g[d.contactId]||[]).push(d)});
+ const noms=Object.keys(g).sort((a,b)=>nomC(a).localeCompare(nomC(b)));
+ return haut("À percevoir")+`<div class="bulles"><span class="bulle orange on" style="cursor:default">Reste à percevoir<b>${eur(tt)}</b></span><span class="bulle rouge" style="cursor:default">Dont en retard<b>${eur(rt)}</b></span></div>`+
+ (noms.length?noms.map(id=>{const L=g[id].sort((a,b)=>String(a.echeance).localeCompare(String(b.echeance)));const s=arr(L.reduce((x,d)=>x+reste(d),0));
+  return`<div class="groupe"><h3><span>${esc(nomC(id))}</span><span>${eur(s)}</span></h3><div class="liste">${L.map(d=>`<div class="ligne" data-o2="doc:${d.id}"><div class="g">Facture ${esc(d.num)}</div><div class="d">${eur(reste(d))}</div><div class="s">échéance ${fd(d.echeance)}${paye(d)>0?" · déjà reçu "+eur(paye(d))+" sur "+eur(tot(d).ttc):""}</div><div style="text-align:right"><span class="etat ${CLS[etatFac(d)]}">${LIB[etatFac(d)]}</span></div></div>`).join("")}</div>
+  <div class="actions"><button class="btn petit" data-a="relance:${id}">Relancer par mail</button></div></div>`}).join(""):'<div class="vide">Rien à percevoir</div>');
+}
+function vueAchats(){
+ const t=db.achats.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));const f=filtre.achat;
+ const ap=t.filter(a=>!a.payeLe),py=t.filter(a=>a.payeLe),rt=ap.filter(a=>a.echeance&&a.echeance<jour());
+ const l=t.filter(a=>f==="tous"||(f==="ap"&&!a.payeLe)||(f==="py"&&a.payeLe)).filter(a=>match(nomC(a.contactId)+(a.ref||"")+(a.libelle||"")));
+ return haut("Fournisseurs")+bulles("achat",[["tous","Tous",t.length],["ap","À payer",ap.length,"orange"],["py","Payés",py.length,"vert"]])+
+ `<div class="total"><span>Reste à payer : <b>${eur(ap.reduce((s,a)=>s+num(a.montant),0))}</b></span>${rt.length?`<span style="color:var(--ko)">En retard : <b style="color:var(--ko)">${eur(rt.reduce((s,a)=>s+num(a.montant),0))}</b></span>`:""}</div>`+recherche()+
+ `<div class="liste">${l.length?l.map(a=>`<div class="ligne" data-o2="achat:${a.id}"><div class="g">${esc(nomC(a.contactId))}${a.ref?" — "+esc(a.ref):""}</div><div class="d">${eur(num(a.montant))}</div><div class="s">${fd(a.date)}${a.libelle?" · "+esc(a.libelle):""}${!a.payeLe&&a.echeance?" · échéance "+fd(a.echeance):""}</div><div style="text-align:right"><span class="etat ${a.payeLe?"ok":(a.echeance&&a.echeance<jour()?"ko":"att")}">${a.payeLe?"Payé":(a.echeance&&a.echeance<jour()?"En retard":"À payer")}</span></div></div>`).join(""):'<div class="vide">Aucune facture fournisseur</div>'}</div>`+fab("+ Facture fournisseur","nouveau:achat");
+}
+function vueContacts(){
+ const t=db.contacts.slice().sort((a,b)=>a.nom.localeCompare(b.nom,"fr"));const f=filtre.contact;
+ const l=t.filter(c=>f==="tous"||c.type===f).filter(c=>match(c.nom+c.email+c.tel));
+ const du=c=>arr(docs("facture").filter(d=>d.contactId===c.id).reduce((s,d)=>s+(ouverte(d)?reste(d):0),0));
+ return haut("Contacts")+bulles("contact",[["tous","Tous",t.length],["client","Clients",t.filter(c=>c.type==="client").length],["fournisseur","Fournisseurs",t.filter(c=>c.type==="fournisseur").length]])+recherche()+
+ `<div class="liste">${l.length?l.map(c=>`<div class="ligne" data-o2="contact:${c.id}"><div class="g">${esc(c.nom)}</div><div class="d">${c.type==="client"&&du(c)>0?eur(du(c)):""}</div><div class="s">${esc([c.email,c.tel].filter(Boolean).join(" · ")||(c.type==="client"?"Client":"Fournisseur"))}</div><div></div></div>`).join(""):'<div class="vide">Aucun contact</div>'}</div>`+fab("+ Nouveau contact","nouveau:contact");
+}
+
+/* ---------- fenêtre ---------- */
+let okFn=null;
+function modal(titre,html,ok,okLib){$("#mt").textContent=titre;$("#mc").innerHTML=html;okFn=ok;const b=$("#md");b.style.display=ok?"":"none";b.textContent=okLib||"Enregistrer";$("#modal").classList.add("on");$("#modal").scrollTop=0}
+function fermer(){$("#modal").classList.remove("on");okFn=null;vue()}
+$("#mg").onclick=fermer;$("#md").onclick=()=>{if(okFn)okFn()};
+
+function optContacts(type,sel){const l=db.contacts.filter(c=>c.type===type).sort((a,b)=>a.nom.localeCompare(b.nom,"fr"));return'<option value="">— choisir —</option>'+l.map(c=>`<option value="${c.id}" ${c.id===sel?"selected":""}>${esc(c.nom)}</option>`).join("")}
+function saisie(k,l,v,extra){return`<div><label>${l}</label><input data-k="${k}" value="${esc(v)}" ${extra||""}></div>`}
+
+/* ---------- devis / factures ---------- */
+let ed=null;
+function nouveauDoc(type){
+ const e=ent(),t=jour();
+ const numero=type==="devis"?String(e.prochDev).padStart(4,"0"):String(e.prochFac);
+ ed={id:uid(),type,num:numero,date:t,contactId:"",projet:"",periode:"",lignes:[{d:"",q:1,p:0}],remise:0,paiements:[],note:"",neuf:true,mode:"Virement"};
+ if(type==="devis"){ed.statut="brouillon";ed.chantier="";ed.valide=plusM(t,num(e.validite)||2)}
+ else{ed.echeance=plusJ(t,num(e.delai)||15);ed.devisNum=""}
+ formDoc();
+}
+function ouvrirDoc(id){const d=db.docs.find(x=>x.id===id);if(!d)return;ed=JSON.parse(JSON.stringify(d));ed.neuf=false;formDoc()}
+function formDoc(){
+ const d=ed,dev=d.type==="devis";
+ const html=`
+ <div class="bloc"><div class="gr">
+  ${saisie("num",dev?"N° de devis":"N° de facture",d.num,'inputmode="numeric"')}
+  <div><label>Date</label><input type="date" data-k="date" value="${d.date}"></div>
+  <div class="l"><label>Client</label><div style="display:flex;gap:6px"><select data-k="contactId">${optContacts("client",d.contactId)}</select><button class="btn petit" data-a="nvclient">+ Nouveau</button></div></div>
+  ${saisie("projet","Projet",d.projet,'class="l"')}
+  ${dev?`<div><label>Date de chantier</label><input type="date" data-k="chantier" value="${d.chantier||""}"></div><div><label>Valable jusqu'au</label><input type="date" data-k="valide" value="${d.valide||""}"></div>
+   <div class="l"><label>Statut</label><select data-k="statut">${Object.keys(LIBD).map(k=>`<option value="${k}" ${d.statut===k?"selected":""}>${LIBD[k]}</option>`).join("")}</select></div>`
+  :`<div><label>Date d'échéance</label><input type="date" data-k="echeance" value="${d.echeance||""}"></div>${saisie("periode","Période facturée",d.periode,'placeholder="ex. Décembre 2026"')}
+   ${saisie("devisNum","Devis validé (n°)",d.devisNum||"")}<div><label>Type de paiement</label><select data-k="mode">${["Virement","Chèque","Espèces","Carte"].map(m=>`<option ${d.mode===m?"selected":""}>${m}</option>`).join("")}</select></div>`}
+ </div></div>
+ <div class="bloc"><h3>Lignes</h3><div class="lg tete"><span>Description</span><span>Qté</span><span>Prix HT</span><span></span></div><div id="lignes"></div><button class="btn petit" data-a="addligne">+ Ligne</button>
+  <div class="gr" style="margin-top:12px"><div><label>Remise (€)</label><input data-k="remise" inputmode="decimal" value="${d.remise||""}"></div><div><label>TVA de ce document (%)</label><input data-k="tva" inputmode="decimal" placeholder="${String(num(ent().tva)).replace(".",",")}" value="${d.tva==null?"":String(d.tva).replace(".",",")}"></div></div>
+  <div class="tot" id="totaux"></div></div>
+ ${dev?"":`<div class="bloc"><h3>Règlements</h3><div id="reglements"></div></div>`}
+ <div class="bloc"><label>Note interne ou texte sur le document</label><textarea data-k="note">${esc(d.note)}</textarea></div>
+ <div class="actions">
+  <button class="btn" data-a="apercu">Aperçu et PDF</button>
+  <button class="btn" data-a="mail">Envoyer par mail</button>
+  ${dev&&!d.neuf&&db.travaux.some(t=>t.devisId===d.id)?`<button class="btn" data-a="voirtrav">Voir le travail</button>`:""}
+  ${dev&&!d.neuf?`<button class="btn plein" data-a="envfacture">Transformer en facture</button>`:""}
+  ${!dev&&!d.neuf&&!d.annulee&&reste(d)>0.005?`<button class="btn" data-a="relancefac">${paye(d)>0?"Relancer pour le solde":"Relancer ce client"}</button>`:""}
+  ${!dev&&!d.neuf&&!d.annulee?`<button class="btn danger" data-a="annuler">Annuler la facture</button>`:""}
+  ${dev&&!d.neuf?`<button class="btn danger" data-a="supdoc">Supprimer</button>`:""}
+ </div>${!dev?'<p class="note">Une facture émise ne se supprime pas (numérotation continue) : on l\'annule.</p>':""}`;
+ modal((dev?"Devis ":"Facture ")+(d.neuf?"nouveau":d.num),html,saveDoc);
+ dessLignes();majTot();dessRegl();
+}
+function dessLignes(){$("#lignes").innerHTML=ed.lignes.map((l,i)=>`<div class="lg"><input data-l="${i}:d" value="${esc(l.d)}" placeholder="Description"><input data-l="${i}:q" inputmode="decimal" value="${l.q}"><input data-l="${i}:p" inputmode="decimal" value="${l.p}"><button class="x" data-a="supligne:${i}">×</button></div>`).join("")}
+function majTot(){const x=tot(ed),e=document.getElementById("totaux");if(!e)return;
+ e.innerHTML=`<div><span>Total HT</span><span>${eur(x.ht)}</span></div>${x.rem?`<div><span>Remise</span><span>− ${eur(x.rem)}</span></div>`:""}${x.taux?`<div><span>TVA ${x.taux} %</span><span>${eur(x.tva)}</span></div>`:""}<div class="f"><span>Total ${x.taux?"TTC":"à payer"}</span><span>${eur(x.ttc)}</span></div>${ed.type==="facture"&&paye(ed)?`<div><span>Déjà réglé</span><span>${eur(paye(ed))}</span></div><div class="f"><span>Reste à payer</span><span>${eur(reste(ed))}</span></div>`:""}`}
+function dessRegl(){const e=document.getElementById("reglements");if(!e)return;
+ e.innerHTML=(paye(ed)>0.005&&reste(ed)>0.005?`<div class="avert" style="background:var(--blf);color:var(--bl)">Paiement partiel : ${eur(paye(ed))} reçu sur ${eur(tot(ed).ttc)}. Reste à percevoir : <b>${eur(reste(ed))}</b></div>`:"")+(ed.paiements.length?ed.paiements.map((p,i)=>`<div class="ligne" style="cursor:default;padding:6px 0"><div>${fd(p.date)} — ${esc(p.mode||"")}</div><div class="d">${eur(num(p.montant))} <button class="btn petit danger" data-a="suppaie:${i}">×</button></div></div>`).join(""):'<p class="note">Aucun règlement reçu.</p>')+
+ (ed.annulee?"":`<div class="gr" style="margin-top:8px"><div><label>Montant reçu</label><input id="pm" inputmode="decimal" value="${reste(ed)>0?reste(ed):""}"></div><div><label>Date</label><input id="pd" type="date" value="${jour()}"></div></div><div class="actions"><button class="btn plein petit" data-a="encaisser">Enregistrer le règlement</button>${reste(ed)>0.005?'<button class="btn petit" data-a="solder">Solde reçu en totalité</button>':""}</div>`)}
+function saveDoc(silencieux){
+ const d=ed;
+ if(!d.contactId){alert("Choisir un client.");return false}
+ if(!d.lignes.some(l=>l.d.trim()))  {alert("Ajouter au moins une ligne avec une description.");return false}
+ if(db.docs.some(x=>x.type===d.type&&x.num===d.num&&x.id!==d.id)){alert("Ce numéro existe déjà.");return false}
+ d.lignes=d.lignes.filter(l=>l.d.trim()||num(l.p));
+ const o={...d};delete o.neuf;
+ const i=db.docs.findIndex(x=>x.id===d.id);if(i>=0)db.docs[i]=o;else db.docs.push(o);
+ const n=parseInt(d.num,10);if(!isNaN(n)){if(d.type==="devis"&&n>=ent().prochDev)ent().prochDev=n+1;if(d.type==="facture"&&n>=ent().prochFac)ent().prochFac=n+1}
+ d.neuf=false;
+ if(d.type==="devis"&&d.statut==="accepte")assurerTravail(o);
+ sauver();if(silencieux!==true)fermer();return true}
+function assurerTravail(dv){  // un devis accepté devient un travail à réaliser (une seule fois)
+ if(db.travaux.some(t=>t.devisId===dv.id))return;
+ db.travaux.push({id:uid(),titre:dv.projet||("Devis "+dv.num),contactId:dv.contactId,devisId:dv.id,statut:"afaire",dateChantier:dv.chantier||"",jours:1,hJour:7,note:"",heures:[]})}
+function lignesTexte(d){return d.lignes.map(l=>`- ${l.d} : ${num(l.q)} × ${eur(num(l.p))} HT`).join("\n")}
+function mailDoc(){
+ if(!saveDoc(true))return;const d=ed,c=contact(d.contactId),x=tot(d),e=ent();
+ const dev=d.type==="devis";
+ const sujet=(dev?"Devis n° ":"Facture n° ")+d.num+" — "+e.nom;
+ const corps=`Bonjour,\n\n`+(dev?`Voici mon devis n° ${d.num} du ${fd(d.date)}${d.projet?" pour : "+d.projet:""}.`:`Voici ma facture n° ${d.num} du ${fd(d.date)}${d.projet?" ("+d.projet+")":""}.`)+`\n\n${lignesTexte(d)}\n\n`+(x.rem?`Remise : ${eur(x.rem)}\n`:"")+`Total ${x.taux?"TTC":""} : ${eur(x.ttc)}\n`+(dev?`Valable jusqu'au ${fd(d.valide)}.\n`:`À régler avant le ${fd(d.echeance)}${e.iban?" par virement :\nIBAN "+e.iban:""}.\n`)+`\nCordialement,\n${e.nom}\n${e.tel||""}`;
+ if(dev&&d.statut==="brouillon"){ed.statut="envoye";saveDoc(true)}
+ ouvrirMail(c&&c.email,sujet,corps);
+}
+function ouvrirMail(a,s,b){location.href="mailto:"+encodeURIComponent(a||"")+"?subject="+encodeURIComponent(s)+"&body="+encodeURIComponent(b)}
+function htmlDoc(d){
+ const e=ent(),c=contact(d.contactId)||{nom:"",adresse:""},x=tot(d),dev=d.type==="devis";
+ return`<div class="doc"><div class="t2"><div><h2>${esc(e.nom)}</h2>${esc(e.statut)}<br>Siret : ${esc(e.siret)}<br>${esc(e.adresse).replace(/\n/g,"<br>")}<br>${esc(e.tel)}<br>${esc(e.email)}</div>
+ <div style="text-align:right"><h2>${dev?"Devis":"Facture"} n° ${esc(d.num)}</h2>${dev?"Date : ":"Envoyée le "}${fd(d.date)}<br><br><b>Client</b><br>${esc(c.nom)}<br>${esc(c.adresse).replace(/\n/g,"<br>")}</div></div>
+ <p>${d.projet?`<b>Projet :</b> ${esc(d.projet)}<br>`:""}${d.periode?`<b>Période :</b> ${esc(d.periode)}<br>`:""}${dev?(d.chantier?`<b>Date de chantier :</b> ${fd(d.chantier)}<br>`:"")+`<b>Valable jusqu'au :</b> ${fd(d.valide)}`:`<b>Date d'échéance :</b> ${fd(d.echeance)}${d.devisNum?`<br><b>Devis n° :</b> ${esc(d.devisNum)}`:""}`}</p>
+ <table><tr><th>Description</th><th class="r">Qté</th><th class="r">HT</th>${x.taux?'<th class="r">TTC</th>':""}<th class="r">Total HT</th></tr>
+ ${d.lignes.map(l=>`<tr><td>${esc(l.d)}</td><td class="r">${num(l.q)}</td><td class="r">${eur(num(l.p))}</td>${x.taux?`<td class="r">${eur(num(l.p)*(1+x.taux/100))}</td>`:""}<td class="r">${eur(num(l.q)*num(l.p))}</td></tr>`).join("")}</table>
+ <table style="width:280px;margin:10px 0 0 auto"><tr><td>Total HT</td><td class="r">${eur(x.ht)}</td></tr>${x.rem?`<tr><td>Remise</td><td class="r">− ${eur(x.rem)}</td></tr>`:""}${x.taux?`<tr><td>TVA ${x.taux} %</td><td class="r">${eur(x.tva)}</td></tr>`:""}<tr><td><b>Total ${x.taux?"TTC":"à payer"}</b></td><td class="r"><b>${eur(x.ttc)}</b></td></tr>${!dev&&paye(d)?`<tr><td>Déjà réglé</td><td class="r">${eur(paye(d))}</td></tr><tr><td><b>Reste à payer</b></td><td class="r"><b>${eur(reste(d))}</b></td></tr>`:""}</table>
+ <div class="pied">${d.note?esc(d.note).replace(/\n/g,"<br>")+"<br><br>":""}${x.taux?"":"TVA non applicable, art. 293 B du CGI.<br>"}${esc(dev?e.mentionDev:e.mentionFac)}${!dev&&e.iban?`<br>Règlement par virement : IBAN ${esc(e.iban)}`:""}${d.annulee?"<br><b>FACTURE ANNULÉE</b>":""}</div></div>`}
+function apercu(){
+ if(!saveDoc(true))return;const d=ed;
+ modal("Aperçu",htmlDoc(d)+`<div class="actions noprint" style="justify-content:center;margin-top:14px"><button class="btn plein" data-a="imprimer">Imprimer / enregistrer en PDF</button><button class="btn" data-a="retourdoc">Retour</button></div><p class="note noprint" style="text-align:center">Sur iPhone : Imprimer, puis écarter deux doigts sur l'aperçu pour obtenir le PDF et le partager.</p>`,null);
+}
+function aFacture(){
+ if(!saveDoc(true))return;const dv=ed,e=ent();
+ const f={id:uid(),type:"facture",num:String(e.prochFac),date:jour(),echeance:plusJ(jour(),num(e.delai)||15),contactId:dv.contactId,projet:dv.projet,periode:"",lignes:JSON.parse(JSON.stringify(dv.lignes)),remise:dv.remise,paiements:[],note:"",devisNum:dv.num,mode:"Virement"};
+ db.docs.push(f);e.prochFac++;const i=db.docs.findIndex(x=>x.id===dv.id);db.docs[i].statut="accepte";db.docs[i].factureNum=f.num;sauver();ouvrirDoc(f.id)}
+
+/* ---------- travaux et heures ---------- */
+let edT=null;
+function optDevis(cid,sel){const l=docs("devis").filter(d=>!cid||d.contactId===cid);return'<option value="">— aucun —</option>'+l.map(d=>`<option value="${d.id}" ${d.id===sel?"selected":""}>Devis ${esc(d.num)} — ${eur(tot(d).ttc)}</option>`).join("")}
+function formTravail(t,preset){
+ edT=t?JSON.parse(JSON.stringify(t)):Object.assign({id:uid(),titre:"",contactId:"",devisId:"",statut:"afaire",dateChantier:"",jours:1,hJour:7,note:"",heures:[],neuf:true},preset||{});const k=edT;
+ const lie=k.devisId?db.docs.find(d=>d.id===k.devisId):null,dejaFact=lie&&db.docs.some(d=>d.type==="facture"&&d.devisNum===lie.num);
+ modal(k.neuf?"Nouveau travail":k.titre+(k.contratId?" (contrat)":""),`<div class="bloc"><div class="gr">
+  <div class="l"><label>Travail</label><input data-t="titre" value="${esc(k.titre)}" placeholder="ex. Nettoyage de toiture"></div>
+  <div class="l"><label>Client</label><div style="display:flex;gap:6px"><select data-t="contactId">${optContacts("client",k.contactId)}</select><button class="btn petit" data-a="nvclientT">+ Nouveau</button></div></div>
+  <div><label>Début du chantier</label><input type="date" data-t="dateChantier" value="${k.dateChantier||""}"></div>
+  <div><label>Durée (jours travaillés)</label><input data-t="jours" inputmode="numeric" value="${k.jours||1}"></div>
+  <div><label>Prix du chantier (€ HT, forfait)</label><input data-t="forfait" inputmode="decimal" placeholder="facultatif" value="${k.forfait==null?"":String(k.forfait).replace(".",",")}"></div>
+  <div><label>Heures prévues par jour</label><input data-t="hJour" inputmode="decimal" value="${k.hJour==null?7:k.hJour}"></div>
+  <div class="l"><label>Avancement</label><select data-t="statut">${Object.keys(TRAV).map(s=>`<option value="${s}" ${k.statut===s?"selected":""}>${TRAV[s]}</option>`).join("")}</select></div>
+  <div class="l"><label>Devis lié</label><select data-t="devisId">${optDevis(k.contactId,k.devisId)}</select></div>
+  <div class="l"><label>Note</label><textarea data-t="note">${esc(k.note)}</textarea></div></div></div>
+ <div class="bloc"><h3>Heures sur le chantier</h3><div id="heures"></div>
+  <div class="gr" style="margin-top:8px"><div><label>Date</label><input id="hd" type="date" value="${jour()}"></div><div><label>Heures</label><input id="hh" inputmode="decimal" placeholder="ex. 7,5"></div><div class="l"><label>Détail (facultatif)</label><input id="hn"></div></div>
+  <div class="actions"><button class="btn plein petit" data-a="addh">Ajouter les heures</button></div></div>
+ ${!k.neuf?(()=>{const m=margeT(k),L=(a,b,c)=>`<div class="ligne" style="cursor:default;padding:5px 0${c?";font-weight:700":""}"><div class="g">${a}</div><div class="d"${c&&m.marge<0?' style="color:var(--ko)"':""}>${b}</div></div>`;
+  return`<div class="bloc"><h3>Marge du chantier</h3>${L(m.estPrevu?"Chiffre d'affaires prévu (devis, HT)":"Facturé (HT)",eur(m.ca))}${L("− Matériaux et fournitures (HT)",eur(m.mat))}${L(`− Main-d'œuvre (${fh(m.h)} × ${eur(num(db.ent.coutH))})`,eur(m.mo))}${L(`− Cotisations estimées (${String(num(db.ent.tauxCot)).replace(".",",")} %)`,eur(m.cot))}${L("= Marge réelle",eur(m.marge)+" · "+m.pct+" %",1)}${m.h?`<p class="note">Soit ${eur(m.rh)} par heure travaillée.</p>`:""}<p class="note">Les matériaux viennent des factures fournisseurs rattachées à ce chantier (onglet Fournisseurs).</p></div>`})():""}
+ <div class="actions">${!k.neuf&&(hAFact(k)>0||(lie&&!dejaFact)||(num(k.forfait)>0&&!k.factForfait&&!lie))?`<button class="btn plein" data-a="termfact">${k.statut==="termine"?"Facturer":"Terminer et facturer"}</button>`:""}
+  ${!k.neuf&&hAFact(k)>0?`<button class="btn" data-a="factheures">Facturer les heures (${fh(hAFact(k))})</button>`:""}
+  ${lie&&!dejaFact?`<button class="btn" data-a="factdevis">Facturer le devis seul</button>`:""}
+  ${!k.neuf&&k.statut==="afaire"?`<button class="btn plein" data-a="confirmer">Confirmer le rendez-vous</button>`:""}
+  ${!k.neuf&&k.statut!=="termine"?`<button class="btn" data-a="termine">Marquer terminé</button>`:""}
+  ${!k.neuf?`<button class="btn danger" data-a="suptrav">Supprimer</button>`:""}</div>`,saveTravail);
+ dessHeures();
+}
+function dessHeures(){const e=document.getElementById("heures");if(!e)return;const k=edT,l=(k.heures||[]).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ e.innerHTML=l.length?l.map(h=>`<div class="ligne" style="cursor:default;padding:6px 0"><div>${fd(h.date)}${h.note?" — "+esc(h.note):""}${h.factureNum?` <span class="etat ok">facturé n° ${esc(h.factureNum)}</span>`:""}</div><div class="d">${fh(num(h.h))} ${h.factureNum?"":`<button class="btn petit danger" data-a="suph:${h.id}">×</button>`}</div></div>`).join("")+`<div class="ligne" style="cursor:default;padding:6px 0;font-weight:700"><div>Total</div><div class="d">${fh(hTot(k))}</div></div>`:'<p class="note">Aucune heure notée.</p>'}
+function saveTravail(silencieux){
+ const k=edT;if(!k.titre.trim()){alert("Indiquer le travail à réaliser.");return false}if(!k.contactId){alert("Choisir un client.");return false}
+ const o={...k};delete o.neuf;const i=db.travaux.findIndex(x=>x.id===k.id);if(i>=0)db.travaux[i]=o;else db.travaux.push(o);k.neuf=false;sauver();if(silencieux!==true)fermer();return true}
+function factureDepuisTravail(lignes,devisNum,heuresIds){
+ const e=ent(),k=edT,f={id:uid(),type:"facture",num:String(e.prochFac),date:jour(),echeance:plusJ(jour(),num(e.delai)||15),contactId:k.contactId,projet:k.titre,periode:"",lignes,remise:0,paiements:[],note:"",devisNum:devisNum||"",mode:"Virement"};
+ db.docs.push(f);e.prochFac++;(k.heures||[]).forEach(h=>{if(heuresIds&&heuresIds.includes(h.id))h.factureNum=f.num});
+ const i=db.travaux.findIndex(x=>x.id===k.id);if(i>=0)db.travaux[i]={...k,neuf:undefined};sauver();ouvrirDoc(f.id)}
+function saisirHeures(){
+ const l=db.travaux.filter(t=>t.statut!=="termine");
+ if(!l.length){modal("Heures","<p>Aucun travail en cours. Créer d'abord un travail (ou accepter un devis).</p>",null);return}
+ modal("Noter des heures",`<div class="bloc"><div class="gr"><div class="l"><label>Travail</label><select id="sh-t">${l.map(t=>`<option value="${t.id}">${esc(t.titre)} — ${esc(nomC(t.contactId))}</option>`).join("")}</select></div>
+  <div><label>Date</label><input id="sh-d" type="date" value="${jour()}"></div><div><label>Heures</label><input id="sh-h" inputmode="decimal" placeholder="ex. 7,5"></div><div class="l"><label>Détail (facultatif)</label><input id="sh-n"></div></div></div>`,()=>{
+  const h=num($("#sh-h").value);if(h<=0){alert("Indiquer le nombre d'heures.");return}
+  const t=db.travaux.find(x=>x.id===$("#sh-t").value);t.heures=t.heures||[];t.heures.push({id:uid(),date:$("#sh-d").value||jour(),h,note:$("#sh-n").value.trim()});if(["afaire","confirme"].includes(t.statut))t.statut="encours";sauver();fermer()},"Enregistrer");
+}
+
+/* ---------- contacts ---------- */
+let edC=null,retourC=null;
+function formContact(c,apres){
+ edC=c||{id:uid(),type:"client",nom:"",email:"",tel:"",adresse:"",note:"",neuf:true};retourC=apres||null;const k=edC;
+ const lie=!k.neuf?docs("facture").filter(d=>d.contactId===k.id):[];
+ modal(k.neuf?"Nouveau contact":k.nom,`<div class="bloc"><div class="gr">
+  <div class="l"><label>Type</label><select data-c="type"><option value="client" ${k.type==="client"?"selected":""}>Client</option><option value="fournisseur" ${k.type==="fournisseur"?"selected":""}>Fournisseur</option></select></div>
+  <div class="l"><label>Nom</label><input data-c="nom" value="${esc(k.nom)}"></div>
+  <div><label>Adresse mail</label><input data-c="email" type="email" value="${esc(k.email)}"></div><div><label>Téléphone</label><input data-c="tel" type="tel" value="${esc(k.tel)}"></div>
+  <div class="l"><label>Adresse</label><textarea data-c="adresse">${esc(k.adresse)}</textarea></div><div class="l"><label>Note</label><textarea data-c="note">${esc(k.note)}</textarea></div></div></div>
+  <div class="actions">${!k.neuf?`<button class="btn" data-a="mailc">Écrire un mail</button>${k.tel?`<a class="btn" href="tel:${esc(k.tel)}" style="text-decoration:none">Appeler</a>`:""}<button class="btn danger" data-a="supc">Supprimer</button>`:""}</div>
+  ${!k.neuf&&k.type==="client"?(()=>{const T=db.travaux.filter(t=>t.contactId===k.id),hf=arr(T.reduce((s,t)=>s+hAFact(t),0)),du=arr(docs("facture").filter(d=>d.contactId===k.id&&ouverte(d)).reduce((s,d)=>s+reste(d),0));
+   return`<div class="bloc"><h3>Suivi du client</h3><div class="total"><span>Reste à percevoir : <b>${eur(du)}</b></span><span>Heures à facturer : <b>${fh(hf)}</b></span></div>${T.length?T.map(t=>`<div class="ligne" data-o2="trav:${t.id}"><div class="g">${esc(t.titre)}</div><div class="d">${fh(hTot(t))}</div><div class="s">${t.dateChantier?fd(t.dateChantier):"rendez-vous à confirmer"}</div><div style="text-align:right"><span class="etat ${CLT[t.statut]}">${TRAV[t.statut]}</span></div></div>`).join(""):'<p class="note">Aucun travail pour ce client.</p>'}</div>`})():""}
+  ${lie.length?`<div class="bloc"><h3>Factures</h3>${lie.map(d=>`<div class="ligne" data-o2="doc:${d.id}"><div class="g">${esc(d.num)} — ${fd(d.date)}</div><div class="d">${eur(tot(d).ttc)}</div><div class="s"></div><div style="text-align:right"><span class="etat ${CLS[etatFac(d)]}">${LIB[etatFac(d)]}</span></div></div>`).join("")}</div>`:""}`,saveContact);
+}
+function saveContact(){
+ const k=edC;if(!k.nom.trim()){alert("Le nom est obligatoire.");return}
+ const o={...k};delete o.neuf;const i=db.contacts.findIndex(x=>x.id===k.id);if(i>=0)db.contacts[i]=o;else db.contacts.push(o);sauver();
+ if(retourC){const f=retourC;retourC=null;f(k.id)}else fermer()}
+
+/* ---------- fournisseurs (achats) ---------- */
+let edA=null;
+function formAchat(a){
+ edA=a?JSON.parse(JSON.stringify(a)):{id:uid(),contactId:"",date:jour(),ref:"",libelle:"",montant:"",echeance:plusJ(jour(),30),payeLe:"",tvaTaux:20,neuf:true};const k=edA;
+ modal(k.neuf?"Facture fournisseur":"Fournisseur — "+nomC(k.contactId),`<div class="bloc"><div class="gr">
+  <div class="l"><label>Fournisseur</label><div style="display:flex;gap:6px"><select data-a2="contactId">${optContacts("fournisseur",k.contactId)}</select><button class="btn petit" data-a="nvfourn">+ Nouveau</button></div></div>
+  <div><label>Date de la facture</label><input type="date" data-a2="date" value="${k.date}"></div><div><label>N° de facture</label><input data-a2="ref" value="${esc(k.ref)}"></div>
+  <div class="l"><label>Objet</label><input data-a2="libelle" value="${esc(k.libelle)}"></div>
+  <div><label>Montant TTC (€)</label><input data-a2="montant" inputmode="decimal" value="${esc(k.montant)}"></div><div><label>TVA récupérable</label><select data-a2="tvaTaux">${[20,10,5.5,0].map(x=>`<option value="${x}" ${num(k.tvaTaux==null?20:k.tvaTaux)===x?"selected":""}>${x===0?"Sans TVA":String(x).replace(".",",")+" %"}</option>`).join("")}</select></div><div class="l"><label>Chantier concerné (matériaux)</label><select data-a2="travailId"><option value="">— aucun (frais généraux) —</option>${db.travaux.map(t=>`<option value="${t.id}" ${k.travailId===t.id?"selected":""}>${esc(t.titre)} — ${esc(nomC(t.contactId))}</option>`).join("")}</select></div><div><label>Échéance</label><input type="date" data-a2="echeance" value="${k.echeance||""}"></div>
+  <div class="l"><label>Payée le (vide = à payer)</label><input type="date" data-a2="payeLe" value="${k.payeLe||""}"></div></div></div>
+  <div class="actions">${!k.neuf?`<button class="btn" data-a="payerachat">Marquer payée aujourd'hui</button><button class="btn danger" data-a="supachat">Supprimer</button>`:""}</div>`,saveAchat)}
+function saveAchat(){const k=edA;if(!k.contactId){alert("Choisir un fournisseur.");return}if(!num(k.montant)){alert("Indiquer le montant.");return}
+ const o={...k};delete o.neuf;const i=db.achats.findIndex(x=>x.id===k.id);if(i>=0)db.achats[i]=o;else db.achats.push(o);sauver();fermer()}
+
+/* ---------- relance ---------- */
+function relance(id){
+ const c=contact(id),L=docs("facture").filter(d=>d.contactId===id&&ouverte(d));if(!L.length)return;const e=ent();
+ const s=arr(L.reduce((x,d)=>x+reste(d),0));
+ ouvrirMail(c&&c.email,"Factures en attente de règlement — "+e.nom,`Bonjour,\n\nSauf erreur de ma part, les factures suivantes restent à régler :\n\n${L.map(d=>`- Facture n° ${d.num} du ${fd(d.date)} : ${eur(reste(d))} (échéance ${fd(d.echeance)})${paye(d)>0?" — solde après un règlement de "+eur(paye(d))+" déjà reçu, merci":""}`).join("\n")}\n\nTotal : ${eur(s)}\n${e.iban?"IBAN "+e.iban+"\n":""}\nMerci de me confirmer la date de règlement.\n\nCordialement,\n${e.nom}\n${e.tel||""}`)}
+
+/* ---------- réglages ---------- */
+function reglages(){
+ const e=ent(),nb=(k,l,u,h)=>`<div class="l"><label>${l}</label><div style="display:flex;gap:8px;align-items:center"><input data-e="${k}" inputmode="decimal" value="${esc(String(e[k]==null?"":e[k]).replace(".",","))}" style="max-width:120px"><b style="min-width:44px">${u}</b></div>${h?`<div class="note">${h}</div>`:""}</div>`,f=(k,l,t)=>`<div><label>${l}</label><input data-e="${k}" value="${esc(e[k])}" ${t||""}></div>`;
+ modal("Réglages",`<div class="bloc"><h3>Mon entreprise</h3><div class="gr">${f("nom","Nom")}${f("statut","Statut")}${f("siret","SIRET")}${f("tel","Téléphone")}${f("email","Mail")}<div class="l"><label>Adresse</label><textarea data-e="adresse">${esc(e.adresse)}</textarea></div>${f("iban","IBAN (affiché sur les factures)")}</div></div>
+ <div class="bloc"><h3>Chiffres et pourcentages</h3><p class="note">Tout se modifie ici. Les changements servent pour les prochains documents et pour tous les calculs.</p><div class="gr">
+ ${nb("tva","TVA sur les factures","%","20 = TVA normale · 0 = pas de TVA")}
+ ${nb("tauxH","Prix de ton heure facturée","€ HT","sert pour « Facturer les heures »")}
+ ${nb("coutH","Ce que te coûte ton heure","€","pour calculer la marge · 0 = ne pas compter ton temps")}
+ ${nb("hJournee","Heures dans une journée","h","sert pour l'agenda")}
+ ${nb("tauxCot","Cotisations URSSAF","%","sert pour l'estimation à payer et la marge")}
+ ${nb("delai","Délai de paiement d'une facture","jours","date limite automatique")}
+ ${nb("validite","Durée de validité d'un devis","mois","")}
+ ${nb("prochFac","Prochain numéro de facture","n°","les suivants se font tout seuls")}
+ ${nb("prochDev","Prochain numéro de devis","n°","")}</div></div>
+ <div class="bloc"><h3>Agenda</h3><div class="l"><label>Jours travaillés</label><div style="display:flex;gap:10px;flex-wrap:wrap">${[1,2,3,4,5,6,0].map(j=>`<label style="display:flex;gap:4px;align-items:center;margin:0;font-size:.9rem;color:var(--texte)"><input type="checkbox" style="width:auto" data-jt="${j}" ${joursTrav().includes(j)?"checked":""}>${JSEM[j]}</label>`).join("")}</div></div></div>
+ <div class="bloc"><h3>Textes en bas des documents</h3><div class="gr"><div class="l"><label>Factures</label><textarea data-e="mentionFac">${esc(e.mentionFac)}</textarea></div><div class="l"><label>Devis</label><textarea data-e="mentionDev">${esc(e.mentionDev)}</textarea></div></div></div>
+ <div class="bloc"><h3>Sauvegarde</h3><p class="note">Les données restent dans cet appareil. Exporter régulièrement une sauvegarde, et l'importer pour retrouver ses données sur un autre appareil.</p>
+ <div class="actions"><button class="btn" data-a="export">Exporter</button><button class="btn" data-a="copier">Copier</button><label class="btn" style="margin:0">Importer un fichier<input type="file" id="imp" accept=".json,application/json" style="display:none"></label></div>
+ <textarea id="sauv" style="display:none;min-height:120px"></textarea></div>`,()=>{sauver();fermer()});
+ $("#imp").onchange=ev=>{const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o.ent||!o.docs)throw 0;if(!confirm("Remplacer toutes les données de cet appareil par cette sauvegarde ?"))return;db=o;normaliser();sauver();fermer()}catch(x){alert("Fichier non reconnu.")}};r.readAsText(f)}
+}
+function exporter(){
+ const s=JSON.stringify(db,null,1);
+ try{const b=new Blob([s],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="gestion-sauvegarde-"+jour()+".json";document.body.appendChild(a);a.click();a.remove();return}catch(e){}
+ const t=$("#sauv");t.style.display="block";t.value=s;t.select()}
+function copier(){const s=JSON.stringify(db);const t=$("#sauv");t.style.display="block";t.value=s;t.select();try{navigator.clipboard.writeText(s)}catch(e){try{document.execCommand("copy")}catch(x){}}}
+
+/* ---------- événements ---------- */
+const A={
+ reglages,
+ "nouveau:travail":()=>formTravail(),saisirh:saisirHeures,
+ nvclientT:()=>formContact(null,id=>{edT.contactId=id;formTravail(edT)}),
+ addh:()=>{const h=num($("#hh").value);if(h<=0){alert("Indiquer le nombre d'heures.");return}if(!saveTravail(true))return;edT.heures.push({id:uid(),date:$("#hd").value||jour(),h,note:$("#hn").value.trim()});if(["afaire","confirme"].includes(edT.statut))edT.statut="encours";saveTravail(true);formTravail(edT)},
+ termfact:()=>{if(!saveTravail(true))return;const k=edT,dv=k.devisId&&db.docs.find(d=>d.id===k.devisId),dej=dv&&db.docs.some(d=>d.type==="facture"&&d.devisNum===dv.num),L=(k.heures||[]).filter(h=>!h.factureNum),ids=L.map(h=>h.id);
+  let lignes=[],dn="";
+  if(!dv&&num(k.forfait)>0&&!k.factForfait){lignes=[{d:`${k.titre}${k.dateChantier?" — "+fd(k.dateChantier):""}`,q:1,p:num(k.forfait)}];edT.factForfait=String(ent().prochFac)}
+  else if(dv&&!dej){lignes=JSON.parse(JSON.stringify(dv.lignes));dn=dv.num}  // devis lié : le forfait du devis est facturé, les heures sont comprises
+  else if(L.length){const ds=L.map(h=>h.date).sort();lignes=[{d:`Heures de chantier — ${k.titre} (du ${fd(ds[0])} au ${fd(ds[ds.length-1])})`,q:arr(L.reduce((s,h)=>s+num(h.h),0)),p:num(ent().tauxH)||0}]}
+  if(!lignes.length){alert("Rien à facturer pour ce travail.");return}
+  edT.statut="termine";factureDepuisTravail(lignes,dn,ids)},
+ factheures:()=>{if(!saveTravail(true))return;const L=edT.heures.filter(h=>!h.factureNum),tt=arr(L.reduce((s,h)=>s+num(h.h),0)),ds=L.map(h=>h.date).sort();
+  factureDepuisTravail([{d:`Heures de chantier — ${edT.titre} (du ${fd(ds[0])} au ${fd(ds[ds.length-1])})`,q:tt,p:num(ent().tauxH)||0}],"",L.map(h=>h.id))},
+ factdevis:()=>{if(!saveTravail(true))return;const dv=db.docs.find(d=>d.id===edT.devisId);if(!dv)return;factureDepuisTravail(JSON.parse(JSON.stringify(dv.lignes)),dv.num,[]);},
+ termine:()=>{edT.statut="termine";saveTravail()},
+ confirmer:()=>{edT.statut="confirme";saveTravail()},
+ validertout:()=>{const n=semainesAVenir().reduce((s,w)=>s+w.l.filter(t=>t.statut==="afaire").length,0);if(!n||!confirm("Valider les "+n+" rendez-vous des semaines à venir ?"))return;semainesAVenir().forEach(w=>w.l.forEach(t=>{if(t.statut==="afaire")t.statut="confirme"}));sauver();vue()},
+ "nouveau:contrat":()=>formContrat(),
+ validercontrat:()=>{db.travaux.forEach(t=>{if(t.contratId===edK.id&&t.statut==="afaire")t.statut="confirme"});sauver();fermer()},
+ suprcontrat:()=>{if(!confirm("Supprimer ce contrat et ses rendez-vous à venir non confirmés ?"))return;db.travaux=db.travaux.filter(t=>!(t.contratId===edK.id&&t.statut==="afaire"&&!(t.heures||[]).length));db.travaux.forEach(t=>{if(t.contratId===edK.id)t.contratId=""});db.contrats=db.contrats.filter(c=>c.id!==edK.id);sauver();fermer()},
+ suptrav:()=>{if(confirm("Supprimer ce travail et ses heures ?")){const ct=edT.contratId&&db.contrats.find(c=>c.id===edT.contratId);if(ct&&edT.contratDate){ct.exclus=ct.exclus||[];ct.exclus.push(edT.contratDate)}db.travaux=db.travaux.filter(x=>x.id!==edT.id);sauver();fermer()}},
+ "nouveau:devis":()=>nouveauDoc("devis"),"nouveau:facture":()=>nouveauDoc("facture"),"nouveau:contact":()=>formContact(),"nouveau:achat":()=>formAchat(),
+ addligne:()=>{ed.lignes.push({d:"",q:1,p:0});dessLignes()},
+ apercu,mail:mailDoc,envfacture:aFacture,
+ imprimer:()=>window.print(),retourdoc:()=>formDoc(),
+ nvclient:()=>formContact(null,id=>{ed.contactId=id;formDoc()}),
+ nvfourn:()=>formContact({id:uid(),type:"fournisseur",nom:"",email:"",tel:"",adresse:"",note:"",neuf:true},id=>{edA.contactId=id;formAchat(edA)}),
+ encaisser:()=>{const m=num($("#pm").value);if(m<=0){alert("Indiquer le montant reçu.");return}ed.paiements.push({date:$("#pd").value||jour(),montant:m,mode:ed.mode});dessRegl();majTot();if(!ed.neuf)saveDoc(true)},
+ nvencaiss:formEncaissement,nvvers:formVersement,
+ solder:()=>{const r=reste(ed);if(r<=0.005)return;ed.paiements.push({date:jour(),montant:r,mode:ed.mode});dessRegl();majTot();if(!ed.neuf)saveDoc(true)},
+ relancefac:()=>{if(!saveDoc(true))return;const d=ed,c=contact(d.contactId),e=ent(),x=tot(d);
+  ouvrirMail(c&&c.email,`Facture n° ${d.num} — ${paye(d)>0?"solde à régler":"règlement en attente"}`,`Bonjour,\n\nSauf erreur de ma part, la facture n° ${d.num} du ${fd(d.date)} reste à régler :\n\nMontant de la facture : ${eur(x.ttc)}\n${paye(d)>0?"Déjà réglé : "+eur(paye(d))+"\n":""}Reste à payer : ${eur(reste(d))}\nÉchéance : ${fd(d.echeance)}\n${e.iban?"\nIBAN "+e.iban+"\n":""}\nMerci de me confirmer la date de règlement.\n\nCordialement,\n${e.nom}\n${e.tel||""}`)},
+ annuler:()=>{if(confirm("Annuler cette facture ? Elle reste dans la liste mais ne compte plus.")){ed.annulee=true;saveDoc()}},
+ supdoc:()=>{if(confirm("Supprimer ce devis ?")){db.travaux.forEach(t=>{if(t.devisId===ed.id)t.devisId=""});db.docs=db.docs.filter(x=>x.id!==ed.id);sauver();fermer()}},
+ voirtrav:()=>{const t=db.travaux.find(x=>x.devisId===ed.id);if(t)formTravail(t)},
+ mailc:()=>ouvrirMail(edC.email,"",""),
+ supc:()=>{if(db.docs.some(d=>d.contactId===edC.id)||db.achats.some(a=>a.contactId===edC.id)){alert("Ce contact a des documents : il ne peut pas être supprimé.");return}if(confirm("Supprimer ce contact ?")){db.contacts=db.contacts.filter(c=>c.id!==edC.id);sauver();fermer()}},
+ payerachat:()=>{edA.payeLe=jour();saveAchat()},
+ supachat:()=>{if(confirm("Supprimer cette facture fournisseur ?")){db.achats=db.achats.filter(a=>a.id!==edA.id);sauver();fermer()}},
+ export:exporter,copier,demoreset:()=>{if(confirm("Remettre la démonstration à zéro ?")){try{localStorage.removeItem(CLE)}catch(e){}mem=null;db=defaut();normaliser();sauver();onglet="accueil";vue()}}
+};
+document.addEventListener("click",ev=>{
+ const t=ev.target.closest("[data-o],[data-f],[data-o2],[data-a],[data-go],[data-jour],[data-mois],[data-dm]");if(!t)return;
+ if(t.dataset.dm!==undefined){const k=+t.dataset.dm,m=filtre.decl;if(k===0)declRef=jour();else{const[a,mo]=declRef.split("-").map(Number),pas=m==="an"?12:m==="trim"?3:1,x=new Date(a,mo-1+k*pas,1);declRef=x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-01"}vue();return}
+ if(t.dataset.mois!==undefined){const k=+t.dataset.mois;if(k===0)agMois=jour().slice(0,7);else{const[a,m]=agMois.split("-").map(Number),x=new Date(a,m-1+k,1);agMois=x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")}vue();return}
+ if(t.dataset.jour){panneauJour(t.dataset.jour);return}
+ if(t.dataset.go){const[o,f]=t.dataset.go.split(":"),cle={devis:"devis",facture:"facture",achat:"achat",travaux:"travail",contact:"contact"}[o];onglet=o;if(f&&cle)filtre[cle]=f;rech="";vue();window.scrollTo(0,0);return}
+ if(t.dataset.o){onglet=t.dataset.o;rech="";vue();window.scrollTo(0,0);return}
+ if(t.dataset.f){const[a,b]=t.dataset.f.split(":");filtre[a]=b;vue();return}
+ if(t.dataset.o2){const[k,id]=t.dataset.o2.split(":");if(k==="doc")ouvrirDoc(id);else if(k==="contrat")formContrat(db.contrats.find(x=>x.id===id));else if(k==="vers")formVersement(db.versements.find(x=>x.id===id));else if(k==="trav")formTravail(db.travaux.find(x=>x.id===id));else if(k==="achat")formAchat(db.achats.find(a=>a.id===id));else formContact(contact(id));return}
+ const a=t.dataset.a;
+ if(A[a]){A[a]();return}
+ const[k,v]=a.split(":");
+ if(k==="supligne"){ed.lignes.splice(+v,1);if(!ed.lignes.length)ed.lignes.push({d:"",q:1,p:0});dessLignes();majTot()}
+ else if(k==="nvjour"){fermer();formTravail(null,{statut:"confirme",dateChantier:v,hJour:Math.max(1,Math.min(7,arr(capJ()-arr((occupation(true)[v]||[]).reduce((s,t)=>s+hJ(t),0)))))})}
+ else if(k==="supvers"){if(confirm("Supprimer ce paiement ?")){db.versements=db.versements.filter(x=>x.id!==v);sauver();vue()}}
+ else if(k==="placer"){const[id,dj]=v.split("|"),t=db.travaux.find(x=>x.id===id);if(t){t.dateChantier=dj;t.statut="confirme";sauver();fermer();vue()}}
+ else if(k==="ctmode"){edK.mode=v;formContrat(edK,true)}
+ else if(k==="valider"){const t=db.travaux.find(x=>x.id===v);if(t){t.statut="confirme";sauver();vue()}}
+ else if(k==="suph"){edT.heures=edT.heures.filter(h=>h.id!==v);if(!edT.neuf)saveTravail(true);dessHeures()}
+ else if(k==="suppaie"){ed.paiements.splice(+v,1);dessRegl();majTot()}
+ else if(k==="relance")relance(v);
+});
+document.addEventListener("input",ev=>{
+ const t=ev.target;
+ if(t.dataset.k&&ed){if(t.dataset.k==="tva"){if(t.value.trim()==="")delete ed.tva;else ed.tva=num(t.value);majTot();return}ed[t.dataset.k]=t.value;if(t.dataset.k==="remise")majTot();if(t.dataset.k==="date"&&ed.neuf){if(ed.type==="facture")ed.echeance=plusJ(t.value,num(ent().delai)||15);else ed.valide=plusM(t.value,num(ent().validite)||2)}}
+ else if(t.dataset.l&&ed){const[i,k]=t.dataset.l.split(":");ed.lignes[+i][k]=t.value;majTot()}
+ else if(t.dataset.c&&edC)edC[t.dataset.c]=t.value;
+ else if(t.dataset.jt!==undefined){const j=+t.dataset.jt,a=new Set(joursTrav());t.checked?a.add(j):a.delete(j);db.ent.joursTrav=[...a]}
+ else if(t.dataset.ctj!==undefined&&edK){const j=+t.dataset.ctj,a=new Set((edK.joursSem||[]).map(Number));t.checked?a.add(j):a.delete(j);edK.joursSem=[...a];const r=document.getElementById("ct-res");if(r)r.innerHTML=resContrat(edK)}
+ else if(t.dataset.ct&&edK){edK[t.dataset.ct]=t.value;if(["freq","jourSem"].includes(t.dataset.ct))formContrat(edK,true);else{const r=document.getElementById("ct-res");if(r)r.innerHTML=resContrat(edK)}}
+ else if(t.dataset.t&&edT){edT[t.dataset.t]=t.value;if(t.dataset.t==="contactId"){edT.devisId="";const s=document.querySelector('[data-t="devisId"]');if(s)s.innerHTML=optDevis(t.value,"")}}
+ else if(t.dataset.a2&&edA)edA[t.dataset.a2]=t.value;
+ else if(t.dataset.e){const k=t.dataset.e;db.ent[k]=["tva","delai","validite","prochFac","prochDev","tauxH","hJournee","tauxCot","coutH"].includes(k)?num(t.value):t.value;if(["tva","tauxCot"].includes(k)&&t.value.trim()==="")db.ent[k]=0}
+});
+document.addEventListener("change",ev=>{const t=ev.target;if(t.dataset.k==="date"&&ed&&ed.neuf&&ed.type==="facture"){const e=document.querySelector('[data-k="echeance"]');if(e)e.value=ed.echeance}});
+
+/* icône et installation */
+try{const c=document.createElement("canvas");c.width=c.height=180;const x=c.getContext("2d");x.fillStyle="#1f2937";x.fillRect(0,0,180,180);x.fillStyle="#fff";x.font="bold 100px sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText("G",90,95);$("#icone").href=c.toDataURL("image/png")}catch(e){}
+if("serviceWorker" in navigator&&location.protocol==="https:"){try{navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}}
+genererContrats();vue();
+
+</script>
+</body>
+</html>
