@@ -696,6 +696,17 @@ function formTravail(t,preset){
 }
 function dessHeures(){const e=document.getElementById("heures");if(!e)return;const k=edT,l=(k.heures||[]).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
  e.innerHTML=l.length?l.map(h=>`<div class="ligne" style="cursor:default;padding:6px 0"><div>${fd(h.date)}${h.note?" — "+esc(h.note):""}${h.sal?" · "+esc(nomS(h.sal)):""}${h.factureNum?` <span class="etat ok">facturé n° ${esc(h.factureNum)}</span>`:""}</div><div class="d">${fh(num(h.h))} ${h.factureNum?"":`<button class="btn petit danger" data-a="suph:${h.id}">×</button>`}</div></div>`).join("")+`<div class="ligne" style="cursor:default;padding:6px 0;font-weight:700"><div>Total</div><div class="d">${fh(hTot(k))}</div></div>`:'<p class="note">Aucune heure notée.</p>'}
+function jlong(d){return new Date(d+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}
+function confirmerDate(t){
+ modal("Confirmer le rendez-vous",`<div class="bloc"><p style="margin:0 0 6px"><b>${esc(t.titre)}</b><br><span class="note">${esc(nomC(t.contactId))} · ${parseInt(t.jours)||1} j</span></p><p id="cd-l" style="font-size:1.05rem;margin:8px 0">${t.dateChantier?"C'est bien le <b>"+jlong(t.dateChantier)+"</b> ?":"Quelle est la date du rendez-vous ?"}</p><label>Date</label><input id="cd-d" type="date" value="${t.dateChantier||""}"></div>`,()=>{
+  const d=$("#cd-d").value;if(!d){alert("Choisir la date du rendez-vous.");return false}
+  t.dateChantier=d;t.statut="confirme";const i=db.travaux.findIndex(x=>x.id===t.id);if(i>=0){db.travaux[i].dateChantier=d;db.travaux[i].statut="confirme"}sauver();fermer()},"Oui, c'est la bonne date");
+ const i=$("#cd-d");if(i)i.oninput=()=>{const l=$("#cd-l");if(l&&i.value)l.innerHTML="C'est bien le <b>"+jlong(i.value)+"</b> ?"}}
+function confirmerListe(L,titre){
+ if(!L.length)return;
+ modal(titre,`<div class="bloc"><p style="margin:0 0 6px">Ces ${L.length} rendez-vous sont-ils aux bonnes dates ?</p>${L.map(t=>`<div class="ligne" style="cursor:default;padding:6px 0"><div class="g">${esc(t.titre)}<div class="note">${esc(nomC(t.contactId))}</div></div><div class="d">${t.dateChantier?jl(t.dateChantier):"sans date"}</div></div>`).join("")}<p class="note">Pour changer une date, la toucher dans le planning avant de confirmer.</p></div>`,()=>{
+  if(L.some(t=>!t.dateChantier)){alert("Un rendez-vous n'a pas de date : lui en donner une avant.");return false}
+  L.forEach(t=>{t.statut="confirme"});sauver();fermer()},"Oui, tout confirmer")}
 function saveTravail(silencieux){
  const k=edT;if(!k.titre.trim()){alert("Indiquer le travail à réaliser.");return false}if(!k.contactId){alert("Choisir un client.");return false}
  const o={...k};delete o.neuf;const i=db.travaux.findIndex(x=>x.id===k.id);if(i>=0)db.travaux[i]=o;else db.travaux.push(o);k.neuf=false;sauver();if(silencieux!==true)fermer();return true}
@@ -798,13 +809,13 @@ const A={
   factureDepuisTravail([{d:`Heures de chantier — ${edT.titre} (du ${fd(ds[0])} au ${fd(ds[ds.length-1])})`,q:tt,p:num(ent().tauxH)||0}],"",L.map(h=>h.id))},
  factdevis:()=>{if(!saveTravail(true))return;const dv=db.docs.find(d=>d.id===edT.devisId);if(!dv)return;factureDepuisTravail(JSON.parse(JSON.stringify(dv.lignes)),dv.num,[]);},
  termine:()=>{edT.statut="termine";saveTravail()},
- confirmer:()=>{edT.statut="confirme";saveTravail()},
- validertout:()=>{const n=semainesAVenir().reduce((s,w)=>s+w.l.filter(t=>t.statut==="afaire").length,0);if(!n||!confirm("Valider les "+n+" rendez-vous des semaines à venir ?"))return;semainesAVenir().forEach(w=>w.l.forEach(t=>{if(t.statut==="afaire")t.statut="confirme"}));sauver();vue()},
+ confirmer:()=>{if(!saveTravail(true))return;confirmerDate(edT)},
+ validertout:()=>{const L=[];semainesAVenir().forEach(w=>w.l.forEach(t=>{if(t.statut==="afaire")L.push(t)}));confirmerListe(L,"Tout confirmer")},
  "nouveau:contrat":()=>formContrat(),
  deco:()=>{user=null;try{sessionStorage.removeItem(CLE+"-user")}catch(e){}vue()},
  "nouveau:salarie":()=>formSalarie(),"nouveau:materiel":()=>formMateriel(),
  retirersal:()=>{edS.actif=false;saveSal()},retirermat:()=>{edM.actif=false;saveMat()},
- validercontrat:()=>{db.travaux.forEach(t=>{if(t.contratId===edK.id&&t.statut==="afaire")t.statut="confirme"});sauver();fermer()},
+ validercontrat:()=>{confirmerListe(db.travaux.filter(t=>t.contratId===edK.id&&t.statut==="afaire"),"Valider les passages")},
  suprcontrat:()=>{if(!confirm("Supprimer ce contrat et ses rendez-vous à venir non confirmés ?"))return;db.travaux=db.travaux.filter(t=>!(t.contratId===edK.id&&t.statut==="afaire"&&!(t.heures||[]).length));db.travaux.forEach(t=>{if(t.contratId===edK.id)t.contratId=""});db.contrats=db.contrats.filter(c=>c.id!==edK.id);sauver();fermer()},
  suptrav:()=>{if(confirm("Supprimer ce travail et ses heures ?")){const ct=edT.contratId&&db.contrats.find(c=>c.id===edT.contratId);if(ct&&edT.contratDate){ct.exclus=ct.exclus||[];ct.exclus.push(edT.contratDate)}db.travaux=db.travaux.filter(x=>x.id!==edT.id);sauver();fermer()}},
  "nouveau:devis":()=>nouveauDoc("devis"),"nouveau:facture":()=>nouveauDoc("facture"),"nouveau:contact":()=>formContact(),"nouveau:achat":()=>formAchat(),
@@ -846,7 +857,7 @@ document.addEventListener("click",ev=>{
  else if(k==="login"){const code=v==="patron"?db.ent.codePatron:(db.salaries.find(x=>x.id===v)||{}).code;
   if(!code){entrer(v)}else{modal("Code",`<div class="bloc"><label>Code à 4 chiffres</label><input id="lg-c" type="password" inputmode="numeric" autocomplete="off"></div>`,()=>{if($("#lg-c").value===String(code)){fermer();entrer(v)}else{alert("Code incorrect.");return false}},"Entrer")}}
  else if(k==="ctmode"){edK.mode=v;formContrat(edK,true)}
- else if(k==="valider"){const t=db.travaux.find(x=>x.id===v);if(t){t.statut="confirme";sauver();vue()}}
+ else if(k==="valider"){const t=db.travaux.find(x=>x.id===v);if(t)confirmerDate(t)}
  else if(k==="suph"){edT.heures=edT.heures.filter(h=>h.id!==v);if(!edT.neuf)saveTravail(true);dessHeures()}
  else if(k==="suppaie"){ed.paiements.splice(+v,1);dessRegl();majTot()}
  else if(k==="relance")relance(v);
