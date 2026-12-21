@@ -7,9 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Gestion">
+<meta name="apple-mobile-web-app-title" content="Iris Gestion">
 <meta name="theme-color" content="#1f2937">
-<title>Gestion — devis, factures, suivi</title>
+<title>Iris Gestion</title>
 <meta name="claude:search" content="Appli de gestion pour micro-entrepreneur : devis, factures numérotés, contacts clients et fournisseurs, suivi des fournisseurs et reste à percevoir. Fonctionne sur téléphone et ordinateur, données gardées dans l'appareil.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" id="icone" href="">
@@ -160,7 +160,7 @@ const docs=t=>db.docs.filter(d=>d.type===t).sort((a,b)=>String(b.num).localeComp
 let onglet="accueil",filtre={devis:"tous",facture:"tous",achat:"tous",contact:"tous",travail:"actifs",decl:"mois"},rech="";
 // sur téléphone : 5 onglets en bas ; « À percevoir » et « Fournisseurs » s'ouvrent depuis l'accueil (sur ordinateur : tous dans le menu)
 const ONG=[["accueil","Accueil",1],["agenda","Agenda",1],["devis","Devis",1],["travaux","Travaux",1],["facture","Factures",1],["percevoir","À percevoir",0],["achat","Fournisseurs",0],["contact","Contacts",0],["decl","TVA",1],["contrat","Contrats",0]];
-function nav(){$("#nav").innerHTML='<div class="titre">Gestion</div>'+ONG.map(([k,l,m])=>`<button data-o="${k}" class="${onglet===k?"on":""} ${m?"":"pc"}">${l}</button>`).join("")}
+function nav(){$("#nav").innerHTML='<div class="titre">Iris Gestion</div>'+ONG.map(([k,l,m])=>`<button data-o="${k}" class="${onglet===k?"on":""} ${m?"":"pc"}">${l}</button>`).join("")}
 function bulles(t,liste){return'<div class="bulles">'+liste.map(([k,l,n,c])=>`<button class="bulle ${c||""} ${filtre[t]===k?"on":""}" data-f="${t}:${k}">${l}<b>${n}</b></button>`).join("")+"</div>"}
 function recherche(){return`<input class="recherche" id="rech" type="search" placeholder="Rechercher" value="${esc(rech)}">`}
 function haut(titre,btn){return(DEMO?'<div class="demo"><span>Version de démonstration : données fictives.</span><button class="btn petit" data-a="demoreset">Remettre à zéro</button></div>':"")+(["percevoir","achat","contact","contrat"].includes(onglet)?'<button class="btn petit retour" data-o="accueil">← Accueil</button>':"")+`<header class="haut"><h1>${titre}</h1>${btn||""}<button class="btn petit" data-a="reglages">Réglages</button></header>`+(stockageOk?"":'<div class="avert">Cet appareil ne garde pas les données : exporter une sauvegarde dans Réglages.</div>')}
