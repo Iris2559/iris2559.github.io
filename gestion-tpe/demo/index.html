@@ -176,6 +176,8 @@ function donneesDemo(){
   F("1288",c3,J(-5),J(10),"Heures de la semaine précédente",[L("Heures de chantier",34.5,40),L("Forfait consommables",15,4)],"",[]));
  base.docs[base.docs.length-3].paiements=[P(J(-4),1128)];   // 1286 : payée en totalité (23,5 h × 40 × 1,2 = 1128 €)
  base.docs.push(F("1285",c5,J(-35),J(-20),"Réparation vitrine",[L("Soudures et peinture",9,48)],"",[P(J(-18),518.4)]));
+ // 1284 : échéance dépassée, rien de payé -> facture à relancer
+ base.docs.push(F("1284",c2,J(-45),J(-15),"Réparation du rideau métallique",[L("Dépose et soudures",7,45),L("Fournitures",1,120)],"",[]));
  base.docs.sort((a,b)=>String(a.num).localeCompare(String(b.num)));
  base.achats=[
   {id:uid(),contactId:f1.id,date:J(-6),ref:"SN-4471",libelle:"Électrodes et fil de soudure",travailId:t2.id,montant:"186,40",echeance:J(9),payeLe:""},
