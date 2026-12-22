@@ -160,7 +160,7 @@ const docs=t=>db.docs.filter(d=>d.type===t).sort((a,b)=>String(b.num).localeComp
 let user=null;
 let onglet="accueil",filtre={sal:"tous",devis:"tous",facture:"tous",achat:"tous",contact:"tous",travail:"actifs",decl:"mois"},rech="";
 // sur téléphone : 5 onglets en bas ; « À percevoir » et « Fournisseurs » s'ouvrent depuis l'accueil (sur ordinateur : tous dans le menu)
-const ONG=[["accueil","Accueil",1],["agenda","Agenda",1],["devis","Devis",1],["travaux","Travaux",1],["facture","Factures",1],["percevoir","À percevoir",0],["achat","Fournisseurs",0],["contact","Contacts",0],["decl","TVA",1],["contrat","Contrats",0],["equipe","Équipe",1,"tpe"],["materiel","Matériel",1,"tpe"]];
+const ONG=[["accueil","Accueil",1],["agenda","Agenda",1],["devis","Devis",1],["travaux","Travaux",1],["facture","Factures",1],["percevoir","À percevoir",0],["achat","Fournisseurs",0],["contact","Contacts",0],["decl","Compta",1],["contrat","Contrats",0],["equipe","Équipe",1,"tpe"],["materiel","Matériel",1,"tpe"]];
 function ongletsVisibles(){return ONG.filter(o=>{if(o[3]==="tpe"&&!TPE())return false;if(TPE()&&!estPatron()&&!["accueil","agenda","travaux"].includes(o[0]))return false;return true})}
 function vueConnexion(){const L=[{id:"patron",nom:"Patron"}].concat(salActifs().map(x=>({id:x.id,nom:x.nom})));
  return`<header class="haut"><h1>Qui est-ce ?</h1></header><div class="liste">${L.map(x=>`<div class="ligne" data-a="login:${x.id}" style="cursor:pointer"><div class="g">${esc(x.nom)}</div></div>`).join("")}</div>`+(db.ent.codePatron?"":'<p class="note">Aucun code défini pour le patron : à régler dans Réglages.</p>')}
@@ -293,7 +293,7 @@ function calcDecl(){const b=bornes(),enc=[],ach=[];let ht=0,col=0,ttc=0,ded=0;
  const vs=db.versements.filter(v=>v.pd>=b.d&&v.pd<=b.f),vt=arr(vs.filter(v=>v.type==="tva").reduce((s,v)=>s+num(v.montant),0)),vu=arr(vs.filter(v=>v.type==="urssaf").reduce((s,v)=>s+num(v.montant),0));
  return{b,vs,vt,vu,enc,ach,ht:arr(ht),col:arr(col),ttc:arr(ttc),ded:arr(ded),tva:arr(col-ded),cot:arr(cot)}}
 function vueDecl(){const c=calcDecl(),m=filtre.decl;
- return haut("TVA et URSSAF")+bulles("decl",[["mois","Mois",""],["trim","Trimestre",""],["an","Année",""]])+
+ return haut("Compta : TVA, URSSAF, encaissements")+bulles("decl",[["mois","Mois",""],["trim","Trimestre",""],["an","Année",""]])+
  `<div class="mois"><button class="btn petit" data-dm="-1">‹</button><b>${c.b.n}</b><button class="btn petit" data-dm="1">›</button><button class="btn petit" data-dm="0">Aujourd'hui</button></div>`+
  `<div class="rapide"><button class="btn plein" data-a="nvencaiss">+ Encaissement</button><button class="btn plein" data-a="nvvers">+ Paiement URSSAF / TVA</button></div>`+
  `<div class="bloc"><h3>TVA</h3><div class="liste"><div class="ligne" style="cursor:default"><div class="g">TVA collectée (sur les encaissements)</div><div class="d">${eur(c.col)}</div><div class="s">${c.enc.length} règlement${c.enc.length>1?"s":""} reçu${c.enc.length>1?"s":""}</div><div></div></div>
