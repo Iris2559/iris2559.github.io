@@ -692,7 +692,6 @@ function formDoc(){
   <button class="btn" data-a="mail">Envoyer par mail</button>
   ${dev&&!d.neuf&&db.travaux.some(t=>t.devisId===d.id)?`<button class="btn" data-a="voirtrav">Voir le travail</button>`:""}
   ${dev&&!d.neuf?`<button class="btn plein" data-a="envfacture">Transformer en facture</button>`:""}
-  ${!dev&&!d.neuf&&!d.annulee&&reste(d)>0.005?`<button class="btn" data-a="relancefac">${paye(d)>0?"Relancer pour le solde":"Relancer ce client"}</button>`:""}
   ${!dev&&!d.neuf&&!d.annulee?`<button class="btn danger" data-a="annuler">Annuler la facture</button>`:""}
   ${dev&&!d.neuf?`<button class="btn danger" data-a="supdoc">Supprimer</button>`:""}
  </div>${!dev?'<p class="note">Une facture ne se supprime pas : on l\'annule.</p>':""}`;
@@ -722,7 +721,7 @@ function assurerTravail(dv){  // un devis accepté devient un travail à réalis
  db.travaux.push({id:uid(),titre:dv.projet||("Devis "+dv.num),contactId:dv.contactId,devisId:dv.id,statut:"afaire",dateChantier:dv.chantier||"",jours:1,hJour:7,note:"",heures:[]})}
 function lignesTexte(d){return d.lignes.map(l=>`- ${l.d} : ${num(l.q)} × ${eur(num(l.p))} HT`).join("\n")}
 function mailDoc(){
- if(!saveDoc(true))return;const d=ed,c=contact(d.contactId),x=tot(d),e=ent();
+ if(!saveDoc(true))return;if(ed.type!=="devis"&&!ed.annulee&&reste(ed)>0.005&&(paye(ed)>0||ecart(ed.echeance,jour())>0)){A.relancefac();return}const d=ed,c=contact(d.contactId),x=tot(d),e=ent();
  const dev=d.type==="devis";
  const sujet=(dev?"Devis n° ":"Facture n° ")+d.num+" — "+e.nom;
  const corps=`Bonjour,\n\n`+(dev?`Voici mon devis n° ${d.num} du ${fd(d.date)}${d.projet?" pour : "+d.projet:""}.`:`Voici ma facture n° ${d.num} du ${fd(d.date)}${d.projet?" ("+d.projet+")":""}.`)+`\n\n${lignesTexte(d)}\n\n`+(x.rem?`Remise : ${eur(x.rem)}\n`:"")+`Total ${x.taux?"TTC":""} : ${eur(x.ttc)}\n`+(dev?`Valable jusqu'au ${fd(d.valide)}.\n`:`À régler avant le ${fd(d.echeance)}${e.iban?" par virement :\nIBAN "+e.iban:""}.\n`)+`\nCordialement,\n${e.nom}\n${e.tel||""}`;
