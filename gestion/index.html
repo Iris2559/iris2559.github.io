@@ -163,7 +163,7 @@ let onglet="accueil",filtre={sal:"tous",devis:"tous",facture:"tous",achat:"tous"
 const ONG=[["accueil","Accueil",1],["agenda","Agenda",1],["devis","Devis",1],["travaux","Travaux",1],["facture","Factures",1],["percevoir","À percevoir",0],["achat","Fournisseurs",0],["contact","Contacts",0],["decl","Compta",1],["contrat","Contrats",0],["equipe","Équipe",1,"tpe"],["materiel","Matériel",1,"tpe"]];
 function ongletsVisibles(){return ONG.filter(o=>{if(o[3]==="tpe"&&!TPE())return false;if(TPE()&&!estPatron()&&!["accueil","agenda","travaux"].includes(o[0]))return false;return true})}
 function vueConnexion(){const L=[{id:"patron",nom:"Patron"}].concat(salActifs().map(x=>({id:x.id,nom:x.nom})));
- return`<header class="haut"><h1>Qui est-ce ?</h1></header><div class="liste">${L.map(x=>`<div class="ligne" data-a="login:${x.id}" style="cursor:pointer"><div class="g">${esc(x.nom)}</div></div>`).join("")}</div>`+(db.ent.codePatron?"":'<p class="note">Aucun code défini pour le patron : à régler dans Réglages.</p>')}
+ return`<header class="haut"><h1>Qui est-ce ?</h1></header><div class="liste">${L.map(x=>`<div class="ligne" data-a="login:${x.id}" style="cursor:pointer"><div class="g">${esc(x.nom)}</div></div>`).join("")}</div>`+(db.ent.codePatron?"":'<p class="note">Aucun code patron : à régler dans Réglages.</p>')}
 function entrer(id){user=id==="patron"?{id:"patron",role:"patron"}:{id,role:"salarie"};try{sessionStorage.setItem(CLE+"-user",id)}catch(e){}onglet="accueil";vue()}
 function initUser(){try{const id=sessionStorage.getItem(CLE+"-user");if(id==="patron")user={id,role:"patron"};else if(id&&db.salaries.some(s=>s.id===id))user={id,role:"salarie"}}catch(e){}}
 function nav(){$("#nav").innerHTML='<div class="titre">Iris Gestion</div>'+ongletsVisibles().map(([k,l,m])=>`<button data-o="${k}" class="${onglet===k?"on":""} ${m?"":"pc"}">${l}</button>`).join("")}
@@ -301,12 +301,12 @@ function vueDecl(){const c=calcDecl(),m=filtre.decl;
  <div class="ligne" style="cursor:default;font-weight:700"><div class="g">${c.tva>=0?"TVA à reverser à l'État":"Crédit de TVA (à rembourser ou à reporter)"}</div><div class="d" style="color:${c.tva>=0?"var(--ko)":"var(--ok)"}">${eur(Math.abs(c.tva))}</div><div></div><div></div></div>
  <div class="ligne" style="cursor:default"><div class="g">Déjà versé à l'État (TVA)</div><div class="d">${eur(c.vt)}</div><div></div><div></div></div>
  <div class="ligne" style="cursor:default;font-weight:700"><div class="g">${c.tva-c.vt>0.005?"Reste à payer":c.tva-c.vt<-0.005?"Versé en trop":"Soldé"}</div><div class="d">${eur(Math.abs(arr(c.tva-c.vt)))}</div><div></div><div></div></div></div>
- <p class="note">TVA sur les encaissements : seule la part de TVA des sommes réellement reçues est comptée. La TVA déductible est comptée à la date de la facture fournisseur.</p></div>`+
+ <p class="note">TVA collectée : sur l'argent reçu. TVA déductible : à la date de la facture fournisseur.</p></div>`+
  `<div class="bloc"><h3>Déclaration URSSAF</h3><div class="liste"><div class="ligne" style="cursor:default"><div class="g">Chiffre d'affaires à déclarer (HT encaissé)</div><div class="d"><b>${eur(c.ht)}</b></div><div class="s">à saisir sur autoentrepreneur.urssaf.fr</div><div></div></div>
  <div class="ligne" style="cursor:default"><div class="g">Cotisations estimées à ${String(num(db.ent.tauxCot)).replace(".",",")} %</div><div class="d">${eur(c.cot)}</div><div class="s">taux modifiable dans Réglages</div><div></div></div>
  <div class="ligne" style="cursor:default"><div class="g">Déjà versé à l'URSSAF</div><div class="d">${eur(c.vu)}</div><div></div><div></div></div>
  <div class="ligne" style="cursor:default;font-weight:700"><div class="g">${c.cot-c.vu>0.005?"Reste à payer":c.cot-c.vu<-0.005?"Versé en trop":"Soldé"}</div><div class="d">${eur(Math.abs(arr(c.cot-c.vu)))}</div><div></div><div></div></div></div>
- <p class="note">Le chiffre d'affaires déclaré est l'argent réellement encaissé (hors TVA), pas le montant facturé. Le taux de cotisations dépend de l'activité : à vérifier avec l'URSSAF.</p></div>`+
+ <p class="note">Chiffre d'affaires = argent reçu (HT), pas le facturé. Taux de cotisations : à vérifier avec l'URSSAF.</p></div>`+
  `<h2 class="sec">Paiements effectués (URSSAF et TVA)</h2><div class="liste">${c.vs.length?c.vs.slice().sort((a,b)=>a.date<b.date?-1:1).map(v=>`<div class="ligne" data-o2="vers:${v.id}"><div class="g">${v.type==="tva"?"TVA":"URSSAF"} — ${esc(v.periode||"")}</div><div class="d">${eur(num(v.montant))}</div><div class="s">payé le ${fd(v.date)}${v.note?" · "+esc(v.note):""}</div><div style="text-align:right"><button class="btn petit danger" data-a="supvers:${v.id}">×</button></div></div>`).join(""):'<div class="vide">Aucun paiement enregistré pour cette période</div>'}</div>`+
  `<h2 class="sec">Détail des encaissements</h2><div class="liste">${c.enc.length?c.enc.sort((a,b)=>a.date<b.date?-1:1).map(e=>`<div class="ligne" data-o2="doc:${e.x.id}"><div class="g">Facture ${esc(e.x.num)} — ${esc(nomC(e.x.contactId))}</div><div class="d">${eur(e.m)}</div><div class="s">${fd(e.date)} · HT ${eur(e.h)} · TVA ${eur(e.v)}</div><div></div></div>`).join(""):'<div class="vide">Aucun encaissement sur la période</div>'}</div>`+
  `<h2 class="sec">Détail des achats</h2><div class="liste">${c.ach.length?c.ach.map(e=>`<div class="ligne" data-o2="achat:${e.a.id}"><div class="g">${esc(nomC(e.a.contactId))}${e.a.ref?" — "+esc(e.a.ref):""}</div><div class="d">${eur(num(e.a.montant))}</div><div class="s">${fd(e.a.date)} · TVA récupérable ${eur(e.v)}</div><div></div></div>`).join(""):'<div class="vide">Aucun achat sur la période</div>'}</div>`}
@@ -316,7 +316,7 @@ function formEncaissement(){
  modal("Nouvel encaissement",`<div class="bloc"><div class="gr"><div class="l"><label>Facture concernée</label><select id="en-f">${O.map(x=>`<option value="${x.id}" data-r="${reste(x)}">${esc(x.num)} — ${esc(nomC(x.contactId))} — reste ${eur(reste(x))}</option>`).join("")}</select></div>
   <div><label>Montant reçu (€)</label><input id="en-m" inputmode="decimal" value="${String(reste(O[0])).replace(".",",")}"></div><div><label>Date</label><input id="en-d" type="date" value="${jour()}"></div>
   <div class="l"><label>Mode</label><select id="en-mo"><option>Virement</option><option>Chèque</option><option>Espèces</option><option>Carte</option></select></div></div>
-  <p class="note">Le montant est proposé d'après le reste à payer ; le modifier pour un paiement partiel.</p></div>`,()=>{
+  <p class="note">Montant proposé = reste à payer. Le modifier si paiement partiel.</p></div>`,()=>{
   const f=db.docs.find(x=>x.id===$("#en-f").value),m=num($("#en-m").value);if(!f||m<=0){alert("Indiquer le montant reçu.");return}
   f.paiements=f.paiements||[];f.paiements.push({date:$("#en-d").value||jour(),montant:m,mode:$("#en-mo").value});sauver();fermer()},"Enregistrer l'encaissement");
  $("#en-f").onchange=e=>{$("#en-m").value=String(e.target.selectedOptions[0].dataset.r).replace(".",",")}}
@@ -373,7 +373,7 @@ function formContrat(c,garde){
   <div class="l"><label>Intitulé</label><input data-ct="titre" value="${esc(k.titre)}" placeholder="ex. Entretien des locaux"></div>
   <div class="l"><label>2. Type de contrat</label><div style="display:flex;gap:8px"><button type="button" class="btn ${hm?"":"plein"}" style="flex:1" data-a="ctmode:passage">Passages réguliers</button><button type="button" class="btn ${hm?"plein":""}" style="flex:1" data-a="ctmode:heures">Heures par mois</button></div></div>
   ${hm?`${inp("hMois","3. Heures par mois","ex. 20",'inputmode="decimal"')}${inp("prixH","Prix de l'heure (€ HT)","",'inputmode="decimal"')}
-   <div class="l"><label>Jours de passage (la répartition se fait toute seule)</label><div style="display:flex;gap:10px;flex-wrap:wrap">${[1,2,3,4,5,6,0].map(j=>`<label style="display:flex;gap:4px;align-items:center;margin:0;font-size:.9rem;color:var(--texte)"><input type="checkbox" style="width:auto" data-ctj="${j}" ${k.joursSem.map(Number).includes(j)?"checked":""}>${JN[j].slice(0,3)}.</label>`).join("")}</div><div class="note">Aucun jour coché : un chantier d'heures par mois, à placer dans l'agenda.</div></div>`
+   <div class="l"><label>Jours de passage (la répartition se fait toute seule)</label><div style="display:flex;gap:10px;flex-wrap:wrap">${[1,2,3,4,5,6,0].map(j=>`<label style="display:flex;gap:4px;align-items:center;margin:0;font-size:.9rem;color:var(--texte)"><input type="checkbox" style="width:auto" data-ctj="${j}" ${k.joursSem.map(Number).includes(j)?"checked":""}>${JN[j].slice(0,3)}.</label>`).join("")}</div><div class="note">Aucun jour coché : à placer dans l'agenda.</div></div>`
   :`${sel("freq","3. Fréquence",Object.keys(FREQ).map(x=>`<option value="${x}" ${k.freq===x?"selected":""}>${FREQ[x]}</option>`).join(""))}
    ${k.freq==="hebdo"||k.freq==="quinz"?sel("jourSem","Jour de passage",[1,2,3,4,5,6,0].map(j=>`<option value="${j}" ${num(k.jourSem)===j?"selected":""}>${JN[j]}</option>`).join("")):inp("jourMois","Jour du mois (1 à 28)","1",'inputmode="numeric"')}
    ${inp("jours","Durée d'un passage (jours)","1",'inputmode="numeric"')}${inp("hJour","Heures par jour","7",'inputmode="decimal"')}${inp("forfait","Prix d'un passage (€ HT)","facultatif",'inputmode="decimal"')}`}
@@ -381,7 +381,7 @@ function formContrat(c,garde){
   ${sel("auto","Les passages sont",`<option value="afaire" ${k.auto!=="confirme"?"selected":""}>à confirmer un par un</option><option value="confirme" ${k.auto==="confirme"?"selected":""}>confirmés d'office (contrat signé)</option>`)}
   <div class="l"><label>Note</label><textarea data-ct="note">${esc(k.note||"")}</textarea></div></div>
   <div id="ct-res" class="avert" style="background:var(--blf);color:var(--bl)">${resContrat(k)}</div>
-  <p class="note">Les passages se placent tout seuls dans l'agenda. Chacun reste modifiable ou supprimable.</p></div>
+  <p class="note">Les passages arrivent dans l'agenda. Chacun reste modifiable.</p></div>
   ${!k.neuf?`<div class="actions">${db.travaux.some(t=>t.contratId===k.id&&t.statut==="afaire")?'<button class="btn plein" data-a="validercontrat">Valider tous les passages à venir</button>':""}<button class="btn danger" data-a="suprcontrat">Supprimer le contrat</button></div>`:""}`,()=>{
   if(!k.titre.trim()){alert("Indiquer l'intitulé du contrat.");return}if(!k.contactId){alert("Choisir un client.");return}if(!k.debut){alert("Indiquer la date de début.");return}
   if(k.mode==="heures"&&num(k.hMois)<=0){alert("Indiquer le nombre d'heures par mois.");return}
@@ -396,7 +396,7 @@ function semainesAVenir(){const W=[];let lun=plusJ(jour(),-((new Date(jour()+"T1
 function blocSemaines(){const W=semainesAVenir(),n=W.reduce((s,w)=>s+w.l.filter(t=>t.statut==="afaire").length,0);
  return`<div class="bloc"><h3>Semaines à venir</h3>${W.map(w=>`<div style="margin:6px 0"><b>Semaine du ${fd(w.a).slice(0,5)} au ${fd(w.b).slice(0,5)}</b> <span class="note">${w.l.length?arr(w.l.reduce((s,t)=>s+hJ(t)*Math.max(1,joursOcc(t).filter(x=>x>=w.a&&x<=w.b).length),0))+" h":""}</span>
   ${w.l.length?w.l.map(t=>`<div class="ligne" style="padding:6px 0"><div class="g" data-o2="trav:${t.id}" style="cursor:pointer">${esc(t.titre)}<div class="note">${jl(t.dateChantier)} · ${esc(nomC(t.contactId))}</div></div><div style="text-align:right">${t.statut==="afaire"&&estPatron()?`<button class="btn petit plein" data-a="valider:${t.id}">Valider</button>`:`<span class="etat ${CLT[t.statut]}">${TRAV[t.statut]}</span>`}</div></div>`).join(""):'<div class="note">Rien de prévu</div>'}</div>`).join("")}
-  ${n&&estPatron()?`<div class="actions"><button class="btn" data-a="validertout">Tout valider (${n})</button></div>`:""}<p class="note">Toucher un rendez-vous pour le modifier (date, durée, heures…). « Valider » le passe en bleu.</p></div>`}
+  ${n&&estPatron()?`<div class="actions"><button class="btn" data-a="validertout">Tout valider (${n})</button></div>`:""}<p class="note">Toucher un rendez-vous pour le modifier. « Valider » le passe en bleu.</p></div>`}
 function selSal(id){if(!TPE())return"";if(!estPatron())return`<input type="hidden" id="${id}" value="${user.id}">`;return`<div class="l"><label>Salarié</label><select id="${id}"><option value="">— non précisé —</option>${salActifs().map(x=>`<option value="${x.id}">${esc(x.nom)}</option>`).join("")}</select></div>`}
 function chevauche(a,b){const x=new Set(joursOcc(a));return joursOcc(b).some(d=>x.has(d))}
 function blocEquipe(k){if(!TPE())return"";const S=salActifs(),M=db.materiel.filter(m=>m.actif!==false),autres=db.travaux.filter(t=>t.id!==k.id&&t.statut!=="termine"&&k.dateChantier&&t.dateChantier);
@@ -417,7 +417,7 @@ function vueEquipe(){const lun=plusJ(jour(),-((new Date(jour()+"T12:00:00").getD
 function formSalarie(s){edS=s?JSON.parse(JSON.stringify(s)):{id:uid(),nom:"",fonction:"",coutH:"",code:"",actif:true,neuf:true};const k=edS;
  modal(k.neuf?"Nouveau salarié":k.nom,`<div class="bloc"><div class="gr"><div class="l"><label>Nom</label><input data-sf="nom" value="${esc(k.nom)}"></div><div class="l"><label>Fonction</label><input data-sf="fonction" value="${esc(k.fonction||"")}" placeholder="ex. Chef d'équipe, Ouvrier"></div>
   <div><label>Coût d'une heure (€)</label><input data-sf="coutH" inputmode="decimal" placeholder="${String(num(db.ent.coutH)).replace(".",",")}" value="${k.coutH===""||k.coutH==null?"":String(k.coutH).replace(".",",")}"></div><div><label>Code (4 chiffres, facultatif)</label><input data-sf="code" inputmode="numeric" maxlength="4" value="${esc(k.code||"")}"></div></div>
-  <p class="note">Le coût de l'heure sert à calculer la marge réelle de chaque chantier (vide = coût réglé dans Réglages). Le code sert à ouvrir son espace.</p></div>${!k.neuf?'<div class="actions"><button class="btn danger" data-a="retirersal">Retirer de l\'équipe</button></div>':""}`,saveSal)}
+  <p class="note">Coût de l'heure : sert à la marge. Code : pour ouvrir son espace.</p></div>${!k.neuf?'<div class="actions"><button class="btn danger" data-a="retirersal">Retirer de l\'équipe</button></div>':""}`,saveSal)}
 function saveSal(){const k=edS;if(!k.nom.trim()){alert("Indiquer le nom.");return false}const o={...k};delete o.neuf;if(o.coutH!=="")o.coutH=num(o.coutH);const i=db.salaries.findIndex(x=>x.id===k.id);if(i>=0)db.salaries[i]=o;else db.salaries.push(o);sauver();fermer()}
 function vueMateriel(){const t0=jour(),occ=occupation(false,"tous");
  const L=db.materiel.filter(m=>m.actif!==false).map(m=>{const use=(occ[t0]||[]).find(t=>(t.materiel||[]).includes(m.id)),next=db.travaux.filter(t=>t.statut!=="termine"&&(t.materiel||[]).includes(m.id)&&t.dateChantier>=t0).sort((a,b)=>a.dateChantier<b.dateChantier?-1:1)[0];
@@ -428,7 +428,7 @@ function formMateriel(m){edM=m?JSON.parse(JSON.stringify(m)):{id:uid(),nom:"",ty
  modal(k.neuf?"Nouveau matériel":k.nom,`<div class="bloc"><div class="gr"><div class="l"><label>Nom</label><input data-mf="nom" value="${esc(k.nom)}" placeholder="ex. Camion benne, Nacelle"></div>
   <div><label>Type</label><select data-mf="type">${["Véhicule","Outil","Machine","Autre"].map(x=>`<option ${k.type===x?"selected":""}>${x}</option>`).join("")}</select></div><div><label>Immatriculation / référence</label><input data-mf="ref" value="${esc(k.ref||"")}"></div>
   <div class="l"><label>Coût d'utilisation par jour (€)</label><input data-mf="coutJour" inputmode="decimal" value="${k.coutJour===""||k.coutJour==null?"":String(k.coutJour).replace(".",",")}" placeholder="facultatif"></div></div>
-  <p class="note">Le coût par jour est compté dans la marge de chaque chantier où le matériel est utilisé.</p></div>${!k.neuf?'<div class="actions"><button class="btn danger" data-a="retirermat">Retirer</button></div>':""}`,saveMat)}
+  <p class="note">Le coût par jour entre dans la marge du chantier.</p></div>${!k.neuf?'<div class="actions"><button class="btn danger" data-a="retirermat">Retirer</button></div>':""}`,saveMat)}
 function saveMat(){const k=edM;if(!k.nom.trim()){alert("Indiquer le nom.");return false}const o={...k};delete o.neuf;if(o.coutJour!=="")o.coutJour=num(o.coutJour);const i=db.materiel.findIndex(x=>x.id===k.id);if(i>=0)db.materiel[i]=o;else db.materiel.push(o);sauver();fermer()}
 function vueAgenda(){
  const occ=occupation(true),hj=hParJour(true),[an,mo]=agMois.split("-").map(Number),prem=`${agMois}-01`,dec=(new Date(prem+"T12:00:00").getDay()+6)%7,nb=new Date(an,mo,0).getDate();
@@ -443,7 +443,7 @@ function vueAgenda(){
  return haut("Agenda")+(TPE()&&estPatron()?bulles("sal",[["tous","Toute l'équipe",db.travaux.filter(t=>t.statut!=="termine").length]].concat(salActifs().map(x=>[x.id,x.nom,db.travaux.filter(t=>t.statut!=="termine"&&(t.salaries||[]).includes(x.id)).length]))):"")+blocSemaines()+
  `<div class="bloc"><h3>Prochaines disponibilités</h3>${D.length?D.map(r=>`<div class="ligne" style="cursor:default;padding:6px 0"><div class="g">${r.nb>1?"Du "+jl(r.debut)+" au "+jl(r.fin):jl(r.debut)}</div><div class="d">${r.nb} jour${r.nb>1?"s":""}</div></div>`).join(""):'<p class="note">Aucune disponibilité dans les 6 prochains mois.</p>'}
   ${(()=>{const P=disposPartielles(4);return P.length?`<h3 style="margin-top:10px">Journées à compléter</h3>`+P.map(r=>`<div class="ligne" data-jour="${r.date}" style="padding:6px 0"><div class="g">${jl(r.date)}</div><div class="d">${fh(r.reste)} libres <span class="note">(${fh(r.prevu)} programmées)</span></div></div>`).join(""):""})()}
-  <p class="note">Un jour libre = aucun chantier. Les heures en bleu sont les heures programmées dans la journée (vert = journée pleine, rouge = dépassement). Appuyer sur un jour pour voir le détail ou y ajouter un chantier.</p></div>`+
+  <p class="note">Bleu : heures prévues. Vert : journée pleine. Rouge : trop chargé. Appuyer sur un jour pour voir ou ajouter.</p></div>`+
  `<div class="mois"><button class="btn petit" data-mois="-1">‹</button><b>${nom}</b><button class="btn petit" data-mois="1">›</button><button class="btn petit" data-mois="0">Aujourd'hui</button></div>`+
  `<div class="cal">${["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"].map(x=>`<div class="et">${x}</div>`).join("")}${c}</div>`+
  `<div class="legende"><span><span class="ch jaune" style="display:inline-block">RDV à confirmer</span></span><span><span class="ch bleu" style="display:inline-block">RDV confirmé</span></span><span><span class="ch orange" style="display:inline-block">En cours</span></span><span><span class="ch vert" style="display:inline-block">Terminé</span></span></div>`+
@@ -543,7 +543,7 @@ function formDoc(){
   ${!dev&&!d.neuf&&!d.annulee&&reste(d)>0.005?`<button class="btn" data-a="relancefac">${paye(d)>0?"Relancer pour le solde":"Relancer ce client"}</button>`:""}
   ${!dev&&!d.neuf&&!d.annulee?`<button class="btn danger" data-a="annuler">Annuler la facture</button>`:""}
   ${dev&&!d.neuf?`<button class="btn danger" data-a="supdoc">Supprimer</button>`:""}
- </div>${!dev?'<p class="note">Une facture émise ne se supprime pas (numérotation continue) : on l\'annule.</p>':""}`;
+ </div>${!dev?'<p class="note">Une facture ne se supprime pas : on l\'annule.</p>':""}`;
  modal((dev?"Devis ":"Facture ")+(d.neuf?"nouveau":d.num),html,saveDoc);
  dessLignes();majTot();dessRegl();
 }
@@ -589,7 +589,7 @@ function htmlDoc(d){
  <div class="pied">${d.note?esc(d.note).replace(/\n/g,"<br>")+"<br><br>":""}${x.taux?"":"TVA non applicable, art. 293 B du CGI.<br>"}${esc(dev?e.mentionDev:e.mentionFac)}${!dev&&e.iban?`<br>Règlement par virement : IBAN ${esc(e.iban)}`:""}${d.annulee?"<br><b>FACTURE ANNULÉE</b>":""}</div></div>`}
 function apercu(){
  if(!saveDoc(true))return;const d=ed;
- modal("Aperçu",htmlDoc(d)+`<div class="actions noprint" style="justify-content:center;margin-top:14px"><button class="btn plein" data-a="imprimer">Imprimer / enregistrer en PDF</button><button class="btn" data-a="retourdoc">Retour</button></div><p class="note noprint" style="text-align:center">Sur iPhone : Imprimer, puis écarter deux doigts sur l'aperçu pour obtenir le PDF et le partager.</p>`,null);
+ modal("Aperçu",htmlDoc(d)+`<div class="actions noprint" style="justify-content:center;margin-top:14px"><button class="btn plein" data-a="imprimer">Imprimer / enregistrer en PDF</button><button class="btn" data-a="retourdoc">Retour</button></div><p class="note noprint" style="text-align:center">iPhone : Imprimer, puis écarter deux doigts sur l'aperçu pour le PDF.</p>`,null);
 }
 function aFacture(){
  if(!saveDoc(true))return;const dv=ed,e=ent();
@@ -617,7 +617,7 @@ function formTravail(t,preset){
   <div class="gr" style="margin-top:8px"><div><label>Date</label><input id="hd" type="date" value="${jour()}"></div><div><label>Heures</label><input id="hh" inputmode="decimal" placeholder="ex. 7,5"></div><div class="l"><label>Détail (facultatif)</label><input id="hn"></div>${selSal("hs")}</div>
   <div class="actions"><button class="btn plein petit" data-a="addh">Ajouter les heures</button></div></div>
  ${!k.neuf&&estPatron()?(()=>{const m=margeT(k),L=(a,b,c)=>`<div class="ligne" style="cursor:default;padding:5px 0${c?";font-weight:700":""}"><div class="g">${a}</div><div class="d"${c&&m.marge<0?' style="color:var(--ko)"':""}>${b}</div></div>`;
-  return`<div class="bloc"><h3>Marge du chantier</h3>${L(m.estPrevu?"Chiffre d'affaires prévu (devis, HT)":"Facturé (HT)",eur(m.ca))}${L("− Matériaux et fournitures (HT)",eur(m.mat))}${L(`− Main-d'œuvre (${fh(m.h)}${TPE()?" · coût réel par salarié":" × "+eur(num(db.ent.coutH))})`,eur(m.mo))}${TPE()?L("− Matériel et véhicules",eur(m.matos)):""}${L(`− Cotisations estimées (${String(num(db.ent.tauxCot)).replace(".",",")} %)`,eur(m.cot))}${L("= Marge réelle",eur(m.marge)+" · "+m.pct+" %",1)}${m.h?`<p class="note">Soit ${eur(m.rh)} par heure travaillée.</p>`:""}<p class="note">Les matériaux viennent des factures fournisseurs rattachées à ce chantier (onglet Fournisseurs).</p></div>`})():""}
+  return`<div class="bloc"><h3>Marge du chantier</h3>${L(m.estPrevu?"Chiffre d'affaires prévu (devis, HT)":"Facturé (HT)",eur(m.ca))}${L("− Matériaux et fournitures (HT)",eur(m.mat))}${L(`− Main-d'œuvre (${fh(m.h)}${TPE()?" · coût réel par salarié":" × "+eur(num(db.ent.coutH))})`,eur(m.mo))}${TPE()?L("− Matériel et véhicules",eur(m.matos)):""}${L(`− Cotisations estimées (${String(num(db.ent.tauxCot)).replace(".",",")} %)`,eur(m.cot))}${L("= Marge réelle",eur(m.marge)+" · "+m.pct+" %",1)}${m.h?`<p class="note">Soit ${eur(m.rh)} par heure travaillée.</p>`:""}<p class="note">Matériaux : factures fournisseurs liées à ce chantier.</p></div>`})():""}
  <div class="actions">${!k.neuf&&(hAFact(k)>0||(lie&&!dejaFact)||(num(k.forfait)>0&&!k.factForfait&&!lie))?`<button class="btn plein" data-a="termfact">${k.statut==="termine"?"Facturer":"Terminer et facturer"}</button>`:""}
   ${!k.neuf&&hAFact(k)>0?`<button class="btn" data-a="factheures">Facturer les heures (${fh(hAFact(k))})</button>`:""}
   ${lie&&!dejaFact?`<button class="btn" data-a="factdevis">Facturer le devis seul</button>`:""}
@@ -637,8 +637,8 @@ function confirmerDate(t){
  const i=$("#cd-d");if(i)i.oninput=()=>{const l=$("#cd-l");if(l&&i.value)l.innerHTML="C'est bien le <b>"+jlong(i.value)+"</b> ?"}}
 function confirmerListe(L,titre){
  if(!L.length)return;
- modal(titre,`<div class="bloc"><p style="margin:0 0 6px">Ces ${L.length} rendez-vous sont-ils aux bonnes dates ?</p>${L.map(t=>`<div class="ligne" style="cursor:default;padding:6px 0"><div class="g">${esc(t.titre)}<div class="note">${esc(nomC(t.contactId))}</div></div><div class="d">${t.dateChantier?jl(t.dateChantier):"sans date"}</div></div>`).join("")}<p class="note">Pour changer une date, la toucher dans le planning avant de confirmer.</p></div>`,()=>{
-  if(L.some(t=>!t.dateChantier)){alert("Un rendez-vous n'a pas de date : lui en donner une avant.");return false}
+ modal(titre,`<div class="bloc"><p style="margin:0 0 6px">${L.length} rendez-vous : bonnes dates ?</p>${L.map(t=>`<div class="ligne" style="cursor:default;padding:6px 0"><div class="g">${esc(t.titre)}<div class="note">${esc(nomC(t.contactId))}</div></div><div class="d">${t.dateChantier?jl(t.dateChantier):"sans date"}</div></div>`).join("")}<p class="note">Pour changer une date : la modifier dans le planning.</p></div>`,()=>{
+  if(L.some(t=>!t.dateChantier)){alert("Un rendez-vous n'a pas de date.");return false}
   L.forEach(t=>{t.statut="confirme"});sauver();fermer()},"Oui, tout confirmer")}
 function saveTravail(silencieux){
  const k=edT;if(!k.titre.trim()){alert("Indiquer le travail à réaliser.");return false}if(!k.contactId){alert("Choisir un client.");return false}
@@ -649,7 +649,7 @@ function factureDepuisTravail(lignes,devisNum,heuresIds){
  const i=db.travaux.findIndex(x=>x.id===k.id);if(i>=0)db.travaux[i]={...k,neuf:undefined};sauver();ouvrirDoc(f.id)}
 function saisirHeures(){
  const l=db.travaux.filter(t=>t.statut!=="termine"&&(estPatron()||(t.salaries||[]).includes(user.id)));
- if(!l.length){modal("Heures","<p>Aucun travail en cours. Créer d'abord un travail (ou accepter un devis).</p>",null);return}
+ if(!l.length){modal("Heures","<p>Aucun travail en cours.</p>",null);return}
  modal("Noter des heures",`<div class="bloc"><div class="gr"><div class="l"><label>Travail</label><select id="sh-t">${l.map(t=>`<option value="${t.id}">${esc(t.titre)} — ${esc(nomC(t.contactId))}</option>`).join("")}</select></div>
   <div><label>Date</label><input id="sh-d" type="date" value="${jour()}"></div><div><label>Heures</label><input id="sh-h" inputmode="decimal" placeholder="ex. 7,5"></div><div class="l"><label>Détail (facultatif)</label><input id="sh-n"></div>${selSal("sh-s")}</div></div>`,()=>{
   const h=num($("#sh-h").value);if(h<=0){alert("Indiquer le nombre d'heures.");return}
@@ -701,8 +701,8 @@ function reglages(){
  const e=ent(),nb=(k,l,u,h)=>`<div class="l"><label>${l}</label><div style="display:flex;gap:8px;align-items:center"><input data-e="${k}" inputmode="decimal" value="${esc(String(e[k]==null?"":e[k]).replace(".",","))}" style="max-width:120px"><b style="min-width:44px">${u}</b></div>${h?`<div class="note">${h}</div>`:""}</div>`,f=(k,l,t)=>`<div><label>${l}</label><input data-e="${k}" value="${esc(e[k])}" ${t||""}></div>`;
  modal("Réglages",`<div class="bloc"><h3>Mon entreprise</h3><div class="gr">${f("nom","Nom")}${f("statut","Statut")}${f("siret","SIRET")}${f("tel","Téléphone")}${f("email","Mail")}<div class="l"><label>Adresse</label><textarea data-e="adresse">${esc(e.adresse)}</textarea></div>${f("iban","IBAN (affiché sur les factures)")}</div></div>
  <div class="bloc"><h3>Version</h3><div class="gr"><div class="l"><label>Le logiciel sert pour</label><select data-e="mode"><option value="solo" ${e.mode!=="tpe"?"selected":""}>Un indépendant (micro-entrepreneur)</option><option value="tpe" ${e.mode==="tpe"?"selected":""}>Une petite entreprise avec des salariés</option></select></div>
- ${e.mode==="tpe"?`<div class="l"><label>Code du patron (4 chiffres, facultatif)</label><input data-e="codePatron" inputmode="numeric" maxlength="4" value="${esc(e.codePatron||"")}"><div class="note">Chaque salarié a son code dans l'onglet Équipe. Le patron voit tout ; un salarié voit seulement ses chantiers et note ses heures.</div></div>`:""}</div></div>
- <div class="bloc"><h3>Chiffres et pourcentages</h3><p class="note">Tout se modifie ici. Les changements servent pour les prochains documents et pour tous les calculs.</p><div class="gr">
+ ${e.mode==="tpe"?`<div class="l"><label>Code du patron (4 chiffres, facultatif)</label><input data-e="codePatron" inputmode="numeric" maxlength="4" value="${esc(e.codePatron||"")}"><div class="note">Code de chaque salarié : onglet Équipe. Le salarié voit ses chantiers et ses heures.</div></div>`:""}</div></div>
+ <div class="bloc"><h3>Chiffres et pourcentages</h3><p class="note">Tout se modifie ici.</p><div class="gr">
  ${nb("tva","TVA sur les factures","%","20 = TVA normale · 0 = pas de TVA")}
  ${nb("tauxH","Prix de ton heure facturée","€ HT","sert pour « Facturer les heures »")}
  ${nb("coutH","Ce que te coûte ton heure","€","pour calculer la marge · 0 = ne pas compter ton temps")}
@@ -714,10 +714,10 @@ function reglages(){
  ${nb("prochDev","Prochain numéro de devis","n°","")}</div></div>
  <div class="bloc"><h3>Agenda</h3><div class="l"><label>Jours travaillés</label><div style="display:flex;gap:10px;flex-wrap:wrap">${[1,2,3,4,5,6,0].map(j=>`<label style="display:flex;gap:4px;align-items:center;margin:0;font-size:.9rem;color:var(--texte)"><input type="checkbox" style="width:auto" data-jt="${j}" ${joursTrav().includes(j)?"checked":""}>${JSEM[j]}</label>`).join("")}</div></div></div>
  <div class="bloc"><h3>Textes en bas des documents</h3><div class="gr"><div class="l"><label>Factures</label><textarea data-e="mentionFac">${esc(e.mentionFac)}</textarea></div><div class="l"><label>Devis</label><textarea data-e="mentionDev">${esc(e.mentionDev)}</textarea></div></div></div>
- <div class="bloc"><h3>Sauvegarde</h3><p class="note">Les données restent dans cet appareil. Exporter régulièrement une sauvegarde, et l'importer pour retrouver ses données sur un autre appareil.</p>
+ <div class="bloc"><h3>Sauvegarde</h3><p class="note">Les données restent sur cet appareil. Faire une sauvegarde de temps en temps.</p>
  <div class="actions"><button class="btn" data-a="export">Exporter</button><button class="btn" data-a="copier">Copier</button><label class="btn" style="margin:0">Importer un fichier<input type="file" id="imp" accept=".json,application/json" style="display:none"></label></div>
  <textarea id="sauv" style="display:none;min-height:120px"></textarea></div>`,()=>{sauver();fermer()});
- $("#imp").onchange=ev=>{const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o.ent||!o.docs)throw 0;if(!confirm("Remplacer toutes les données de cet appareil par cette sauvegarde ?"))return;db=o;normaliser();sauver();fermer()}catch(x){alert("Fichier non reconnu.")}};r.readAsText(f)}
+ $("#imp").onchange=ev=>{const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o.ent||!o.docs)throw 0;if(!confirm("Remplacer les données par cette sauvegarde ?"))return;db=o;normaliser();sauver();fermer()}catch(x){alert("Fichier non reconnu.")}};r.readAsText(f)}
 }
 function exporter(){
  const s=JSON.stringify(db,null,1);
@@ -749,7 +749,7 @@ const A={
  "nouveau:salarie":()=>formSalarie(),"nouveau:materiel":()=>formMateriel(),
  retirersal:()=>{edS.actif=false;saveSal()},retirermat:()=>{edM.actif=false;saveMat()},
  validercontrat:()=>{confirmerListe(db.travaux.filter(t=>t.contratId===edK.id&&t.statut==="afaire"),"Valider les passages")},
- suprcontrat:()=>{if(!confirm("Supprimer ce contrat et ses rendez-vous à venir non confirmés ?"))return;db.travaux=db.travaux.filter(t=>!(t.contratId===edK.id&&t.statut==="afaire"&&!(t.heures||[]).length));db.travaux.forEach(t=>{if(t.contratId===edK.id)t.contratId=""});db.contrats=db.contrats.filter(c=>c.id!==edK.id);sauver();fermer()},
+ suprcontrat:()=>{if(!confirm("Supprimer ce contrat et ses RDV à venir ?"))return;db.travaux=db.travaux.filter(t=>!(t.contratId===edK.id&&t.statut==="afaire"&&!(t.heures||[]).length));db.travaux.forEach(t=>{if(t.contratId===edK.id)t.contratId=""});db.contrats=db.contrats.filter(c=>c.id!==edK.id);sauver();fermer()},
  suptrav:()=>{if(confirm("Supprimer ce travail et ses heures ?")){const ct=edT.contratId&&db.contrats.find(c=>c.id===edT.contratId);if(ct&&edT.contratDate){ct.exclus=ct.exclus||[];ct.exclus.push(edT.contratDate)}db.travaux=db.travaux.filter(x=>x.id!==edT.id);sauver();fermer()}},
  "nouveau:devis":()=>nouveauDoc("devis"),"nouveau:facture":()=>nouveauDoc("facture"),"nouveau:contact":()=>formContact(),"nouveau:achat":()=>formAchat(),
  addligne:()=>{ed.lignes.push({d:"",q:1,p:0});dessLignes()},
@@ -762,11 +762,11 @@ const A={
  solder:()=>{const r=reste(ed);if(r<=0.005)return;ed.paiements.push({date:jour(),montant:r,mode:ed.mode});dessRegl();majTot();if(!ed.neuf)saveDoc(true)},
  relancefac:()=>{if(!saveDoc(true))return;const d=ed,c=contact(d.contactId),e=ent(),x=tot(d);
   ouvrirMail(c&&c.email,`Facture n° ${d.num} — ${paye(d)>0?"solde à régler":"règlement en attente"}`,`Bonjour,\n\nSauf erreur de ma part, la facture n° ${d.num} du ${fd(d.date)} reste à régler :\n\nMontant de la facture : ${eur(x.ttc)}\n${paye(d)>0?"Déjà réglé : "+eur(paye(d))+"\n":""}Reste à payer : ${eur(reste(d))}\nÉchéance : ${fd(d.echeance)}\n${e.iban?"\nIBAN "+e.iban+"\n":""}\nMerci de me confirmer la date de règlement.\n\nCordialement,\n${e.nom}\n${e.tel||""}`)},
- annuler:()=>{if(confirm("Annuler cette facture ? Elle reste dans la liste mais ne compte plus.")){ed.annulee=true;saveDoc()}},
+ annuler:()=>{if(confirm("Annuler cette facture ?")){ed.annulee=true;saveDoc()}},
  supdoc:()=>{if(confirm("Supprimer ce devis ?")){db.travaux.forEach(t=>{if(t.devisId===ed.id)t.devisId=""});db.docs=db.docs.filter(x=>x.id!==ed.id);sauver();fermer()}},
  voirtrav:()=>{const t=db.travaux.find(x=>x.devisId===ed.id);if(t)formTravail(t)},
  mailc:()=>ouvrirMail(edC.email,"",""),
- supc:()=>{if(db.docs.some(d=>d.contactId===edC.id)||db.achats.some(a=>a.contactId===edC.id)){alert("Ce contact a des documents : il ne peut pas être supprimé.");return}if(confirm("Supprimer ce contact ?")){db.contacts=db.contacts.filter(c=>c.id!==edC.id);sauver();fermer()}},
+ supc:()=>{if(db.docs.some(d=>d.contactId===edC.id)||db.achats.some(a=>a.contactId===edC.id)){alert("Ce contact a des documents : suppression impossible.");return}if(confirm("Supprimer ce contact ?")){db.contacts=db.contacts.filter(c=>c.id!==edC.id);sauver();fermer()}},
  payerachat:()=>{edA.payeLe=jour();saveAchat()},
  supachat:()=>{if(confirm("Supprimer cette facture fournisseur ?")){db.achats=db.achats.filter(a=>a.id!==edA.id);sauver();fermer()}},
  export:exporter,copier,demoreset:()=>{if(confirm("Remettre la démonstration à zéro ?")){try{localStorage.removeItem(CLE)}catch(e){}mem=null;db=defaut();normaliser();sauver();onglet="accueil";vue()}}
