@@ -649,13 +649,13 @@ function jlong(d){return new Date(d+"T12:00:00").toLocaleDateString("fr-FR",{wee
 function confirmerDate(t){
  modal("Confirmer le rendez-vous",`<div class="bloc"><p style="margin:0 0 6px"><b>${esc(t.titre)}</b><br><span class="note">${esc(nomC(t.contactId))} · ${parseInt(t.jours)||1} j</span></p><p id="cd-l" style="font-size:1.05rem;margin:8px 0">${t.dateChantier?"C'est bien le <b>"+jlong(t.dateChantier)+"</b> ?":"Quelle est la date du rendez-vous ?"}</p><label>Date</label><input id="cd-d" type="date" value="${t.dateChantier||""}"></div>`,()=>{
   const d=$("#cd-d").value;if(!d){alert("Choisir la date du rendez-vous.");return false}
-  t.dateChantier=d;t.statut="confirme";const i=db.travaux.findIndex(x=>x.id===t.id);if(i>=0){db.travaux[i].dateChantier=d;db.travaux[i].statut="confirme"}sauver();fermer()},"Oui, c'est la bonne date");
+  t.dateChantier=d;t.statut="confirme";const i=db.travaux.findIndex(x=>x.id===t.id);if(i>=0){db.travaux[i].dateChantier=d;db.travaux[i].statut="confirme"}sauver();fermer()},"Confirmer");
  const i=$("#cd-d");if(i)i.oninput=()=>{const l=$("#cd-l");if(l&&i.value)l.innerHTML="C'est bien le <b>"+jlong(i.value)+"</b> ?"}}
 function confirmerListe(L,titre){
  if(!L.length)return;
  modal(titre,`<div class="bloc"><p style="margin:0 0 6px">${L.length} rendez-vous : bonnes dates ?</p>${L.map(t=>`<div class="ligne" style="cursor:default;padding:6px 0"><div class="g">${esc(t.titre)}<div class="note">${esc(nomC(t.contactId))}</div></div><div class="d">${t.dateChantier?jl(t.dateChantier):"sans date"}</div></div>`).join("")}<p class="note">Pour changer une date : la modifier dans le planning.</p></div>`,()=>{
   if(L.some(t=>!t.dateChantier)){alert("Un rendez-vous n'a pas de date.");return false}
-  L.forEach(t=>{t.statut="confirme"});sauver();fermer()},"Oui, tout confirmer")}
+  L.forEach(t=>{t.statut="confirme"});sauver();fermer()},"Confirmer")}
 function saveTravail(silencieux){
  const k=edT;if(!k.titre.trim()){alert("Indiquer le travail à réaliser.");return false}if(!k.contactId){alert("Choisir un client.");return false}
  const o={...k};delete o.neuf;const i=db.travaux.findIndex(x=>x.id===k.id);if(i>=0)db.travaux[i]=o;else db.travaux.push(o);k.neuf=false;sauver();if(silencieux!==true)fermer();return true}
