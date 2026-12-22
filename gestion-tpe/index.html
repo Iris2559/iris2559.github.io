@@ -251,7 +251,7 @@ function vueAccueil(){
  if(estPatron())db.travaux.filter(t=>t.statut==="termine"&&factT(t).a).forEach(t=>taches.push([1,`trav:${t.id}`,esc(t.titre),`${esc(nomC(t.contactId))} · chantier terminé`,"ko","À facturer"]));
  taches.sort((a,b)=>a[0]-b[0]);
  return haut("Accueil")+
- `<div class="rapide"><button class="btn plein" data-a="nouveau:devis">+ Devis</button><button class="btn plein" data-a="nvencaiss">+ Encaissement</button><button class="btn plein" data-a="saisirh">+ Heures</button></div>`+
+ `<div class="rapide"><button class="btn plein" data-a="nouveau:devis">+ Devis</button><button class="btn plein" data-a="nvencaiss">+ Encaissement</button><button class="btn plein" data-a="saisirh">+ Heures</button></div>`+alerteSeuils()+
  `<div class="tuiles">`+
  tuile("percevoir","Reste à percevoir",eur(aPerc),aRet?`dont ${eur(aRet)} en retard`:`${ouvertes.length} facture${ouvertes.length>1?"s":""}`,aRet?"rouge":"orange")+
  tuile("facture:retard","Factures en retard",ret.length,ret.length?"à relancer":"tout est à jour",ret.length?"rouge":"vert")+
@@ -384,6 +384,11 @@ function formProfil(p,mode){if(mode!=="garder")edP=clonePr(p||PR());const k=edP,
   lirePr();if(!edP.nom.trim()){alert("Indiquer le nom.");return false}
   const i=db.profils.findIndex(x=>x.id===edP.id);if(i>=0)db.profils[i]=edP;else db.profils.push(edP);
   if(db.ent.profil===edP.id)appliquerProfil(edP.id);sauver();fermer()},"Enregistrer")}
+function caAnnee(){const an=jour().slice(0,4);let ca=0;docs("facture").filter(x=>!x.annulee).forEach(x=>{const T=tot(x);if(!T.ttc)return;(x.paiements||[]).forEach(p=>{if(String(p.date).startsWith(an))ca+=num(p.montant)*T.net/T.ttc})});return arr(ca)}
+function alerteSeuils(){if(!db.ent.alerteSeuil)return"";const L=[],pl=pp("plafondCA"),st=pp("seuilTVA"),sm=pp("seuilTVAmaj"),ca=caAnnee();
+ if(pl)L.push(["Plafond micro",pl]);if(!tvaOn()){if(st)L.push(["Seuil de TVA",st]);if(sm)L.push(["Seuil de TVA majoré",sm])}
+ const A=L.filter(x=>ca/x[1]>=.8);if(!A.length)return"";
+ return`<div class="bloc" data-o="decl" style="cursor:pointer;padding:10px 14px">${A.map(x=>{const r=ca/x[1],ko=r>=1;return`<div style="margin:3px 0"><span class="etat ${ko?"ko":"att"}">${ko?"Dépassé":Math.round(r*100)+" %"}</span> ${x[0]} : ${eur(ca)} sur ${eur(x[1])}</div>`}).join("")}</div>`}
 function blocSeuils(){const pl=pp("plafondCA");if(pl==null)return"";
  const an=jour().slice(0,4);let ca=0;docs("facture").filter(x=>!x.annulee).forEach(x=>{const T=tot(x);if(!T.ttc)return;(x.paiements||[]).forEach(p=>{if(String(p.date).startsWith(an))ca+=num(p.montant)*T.net/T.ttc})});ca=arr(ca);
  const L=(lib,seuil,aide)=>{const r=seuil?ca/seuil:0,col=r>=1?"var(--ko)":r>=.8?"var(--att)":"var(--ok)";return`<div class="ligne" style="cursor:default;padding:6px 0"><div class="g">${lib}<div class="note">${aide}</div></div><div class="d" style="color:${col}">${eur(ca)} / ${eur(seuil)}</div></div>`};
@@ -784,7 +789,7 @@ function relance(id){
 function reglages(){
  const e=ent(),nb=(k,l,u,h)=>`<div class="l"><label>${l}</label><div style="display:flex;gap:8px;align-items:center"><input data-e="${k}" inputmode="decimal" value="${esc(String(e[k]==null?"":e[k]).replace(".",","))}" style="max-width:120px"><b style="min-width:44px">${u}</b></div>${h?`<div class="note">${h}</div>`:""}</div>`,f=(k,l,t)=>`<div><label>${l}</label><input data-e="${k}" value="${esc(e[k])}" ${t||""}></div>`;
  modal("Réglages",`<div class="bloc"><h3>Mon entreprise</h3><div class="gr">${f("nom","Nom")}${f("siret","SIRET")}${f("tel","Téléphone")}${f("email","Mail")}<div class="l"><label>Adresse</label><textarea data-e="adresse">${esc(e.adresse)}</textarea></div>${f("iban","IBAN (affiché sur les factures)")}</div></div>
- <div class="bloc"><h3>Mon statut</h3><div class="gr"><div class="l"><label>Statut de l'entreprise</label><select data-pr="sel">${db.profils.map(p=>`<option value="${p.id}" ${p.id===e.profil?"selected":""}>${esc(p.nom)}</option>`).join("")}</select></div></div>${resumeProfil()}<div class="actions"><button class="btn" data-a="profil">Voir et modifier</button><button class="btn" data-a="nvprofil">+ Nouveau statut</button></div></div>
+ <div class="bloc"><h3>Mon statut</h3><div class="gr"><div class="l"><label>Statut de l'entreprise</label><select data-pr="sel">${db.profils.map(p=>`<option value="${p.id}" ${p.id===e.profil?"selected":""}>${esc(p.nom)}</option>`).join("")}</select></div></div>${resumeProfil()}${pp("plafondCA")!=null?`<label style="display:flex;gap:8px;align-items:center;margin:8px 0;font-size:.95rem;color:var(--texte)"><input type="checkbox" style="width:auto" data-al ${e.alerteSeuil?"checked":""}> Prévenir sur l'Accueil quand un seuil approche</label>`:""}<div class="actions"><button class="btn" data-a="profil">Voir et modifier</button><button class="btn" data-a="nvprofil">+ Nouveau statut</button></div></div>
  <div class="bloc"><h3>Version</h3><div class="gr"><div class="l"><label>Le logiciel sert pour</label><select data-e="mode"><option value="solo" ${e.mode!=="tpe"?"selected":""}>Un indépendant (micro-entrepreneur)</option><option value="tpe" ${e.mode==="tpe"?"selected":""}>Une petite entreprise avec des salariés</option></select></div>
  ${e.mode==="tpe"?`<div class="l"><label>Code du patron (4 chiffres, facultatif)</label><input data-e="codePatron" inputmode="numeric" maxlength="4" value="${esc(e.codePatron||"")}"><div class="note">Code de chaque salarié : onglet Équipe. Le salarié voit ses chantiers et ses heures.</div></div>`:""}</div></div>
  <div class="bloc"><h3>Chiffres et pourcentages</h3><p class="note">Tout se modifie ici.</p><div class="gr">
@@ -888,6 +893,7 @@ document.addEventListener("input",ev=>{
  if(t.dataset.k&&ed){if(t.dataset.k==="tva"){if(t.value.trim()==="")delete ed.tva;else ed.tva=num(t.value);majTot();return}ed[t.dataset.k]=t.value;if(t.dataset.k==="remise")majTot();if(t.dataset.k==="date"&&ed.neuf){if(ed.type==="facture")ed.echeance=plusJ(t.value,num(ent().delai)||15);else ed.valide=plusM(t.value,num(ent().validite)||2)}}
  else if(t.dataset.l&&ed){const[i,k]=t.dataset.l.split(":");ed.lignes[+i][k]=t.value;majTot()}
  else if(t.dataset.c&&edC)edC[t.dataset.c]=t.value;
+ else if(t.dataset.al!==undefined){db.ent.alerteSeuil=t.checked}
  else if(t.dataset.jt!==undefined){const j=+t.dataset.jt,a=new Set(joursTrav());t.checked?a.add(j):a.delete(j);db.ent.joursTrav=[...a]}
  else if(t.dataset.ctj!==undefined&&edK){const j=+t.dataset.ctj,a=new Set((edK.joursSem||[]).map(Number));t.checked?a.add(j):a.delete(j);edK.joursSem=[...a];const r=document.getElementById("ct-res");if(r)r.innerHTML=resContrat(edK)}
  else if(t.dataset.ts!==undefined&&edT){const a=new Set(edT.salaries||[]);t.checked?a.add(t.dataset.ts):a.delete(t.dataset.ts);edT.salaries=[...a]}
