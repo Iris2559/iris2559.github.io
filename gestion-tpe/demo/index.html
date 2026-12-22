@@ -204,7 +204,7 @@ function donneesDemoTPE(){
 const defaut=()=>donneesDemoTPE();
 function charger(){try{const r=localStorage.getItem(CLE);if(r)return JSON.parse(r)}catch(e){stockageOk=false}return mem||defaut()}
 let db=charger();
-function normaliser(){db.contacts=db.contacts||[];db.docs=db.docs||[];db.achats=db.achats||[];db.travaux=db.travaux||[];db.versements=db.versements||[];db.salaries=db.salaries||[];db.materiel=db.materiel||[];if(!db.ent.mode)db.ent.mode="solo";db.travaux.forEach(t=>{t.salaries=t.salaries||[];t.materiel=t.materiel||[]});db.contrats=db.contrats||[];if(db.ent.tauxH==null)db.ent.tauxH=40;if(db.ent.hJournee==null)db.ent.hJournee=8;if(db.ent.tauxCot==null)db.ent.tauxCot=21.2;if(db.ent.coutH==null)db.ent.coutH=0;db.achats.forEach(a=>{if(a.tvaTaux==null)a.tvaTaux=20});db.travaux.forEach(t=>{if(t.hJour==null)t.hJour=7})}
+function normaliser(){db.contacts=db.contacts||[];db.docs=db.docs||[];db.achats=db.achats||[];db.travaux=db.travaux||[];db.versements=db.versements||[];db.retraits=db.retraits||[];if(db.ent.reserve==null)db.ent.reserve=10;db.salaries=db.salaries||[];db.materiel=db.materiel||[];if(!db.ent.mode)db.ent.mode="solo";db.travaux.forEach(t=>{t.salaries=t.salaries||[];t.materiel=t.materiel||[]});db.contrats=db.contrats||[];if(db.ent.tauxH==null)db.ent.tauxH=40;if(db.ent.hJournee==null)db.ent.hJournee=8;if(db.ent.tauxCot==null)db.ent.tauxCot=21.2;if(db.ent.coutH==null)db.ent.coutH=0;db.achats.forEach(a=>{if(a.tvaTaux==null)a.tvaTaux=20});db.travaux.forEach(t=>{if(t.hJour==null)t.hJour=7})}
 normaliser();
 function sauver(){mem=db;try{localStorage.setItem(CLE,JSON.stringify(db))}catch(e){stockageOk=false}}
 const ent=()=>db.ent;
@@ -362,7 +362,7 @@ function calcDecl(){const b=bornes(),enc=[],ach=[];let ht=0,col=0,ttc=0,ded=0;
 function vueDecl(){const c=calcDecl(),m=filtre.decl;
  return haut("Compta : TVA, URSSAF, encaissements")+bulles("decl",[["mois","Mois",""],["trim","Trimestre",""],["an","Année",""]])+
  `<div class="mois"><button class="btn petit" data-dm="-1">‹</button><b>${c.b.n}</b><button class="btn petit" data-dm="1">›</button><button class="btn petit" data-dm="0">Aujourd'hui</button></div>`+
- `<div class="rapide"><button class="btn plein" data-a="nvencaiss">+ Encaissement</button><button class="btn plein" data-a="nvvers">+ Paiement URSSAF / TVA</button></div>`+
+ `<div class="rapide"><button class="btn plein" data-a="nvencaiss">+ Encaissement</button><button class="btn plein" data-a="nvvers">+ Paiement URSSAF / TVA</button></div>`+blocTreso()+
  `<div class="bloc"><h3>TVA</h3><div class="liste"><div class="ligne" style="cursor:default"><div class="g">TVA collectée (sur les encaissements)</div><div class="d">${eur(c.col)}</div><div class="s">${c.enc.length} règlement${c.enc.length>1?"s":""} reçu${c.enc.length>1?"s":""}</div><div></div></div>
  <div class="ligne" style="cursor:default"><div class="g">TVA déductible (achats fournisseurs)</div><div class="d">− ${eur(c.ded)}</div><div class="s">${c.ach.length} facture${c.ach.length>1?"s":""} fournisseur</div><div></div></div>
  <div class="ligne" style="cursor:default;font-weight:700"><div class="g">${c.tva>=0?"TVA à reverser à l'État":"Crédit de TVA (à rembourser ou à reporter)"}</div><div class="d" style="color:${c.tva>=0?"var(--ko)":"var(--ok)"}">${eur(Math.abs(c.tva))}</div><div></div><div></div></div>
@@ -377,6 +377,22 @@ function vueDecl(){const c=calcDecl(),m=filtre.decl;
  `<h2 class="sec">Paiements effectués (URSSAF et TVA)</h2><div class="liste">${c.vs.length?c.vs.slice().sort((a,b)=>a.date<b.date?-1:1).map(v=>`<div class="ligne" data-o2="vers:${v.id}"><div class="g">${v.type==="tva"?"TVA":"URSSAF"} — ${esc(v.periode||"")}</div><div class="d">${eur(num(v.montant))}</div><div class="s">payé le ${fd(v.date)}${v.note?" · "+esc(v.note):""}</div><div style="text-align:right"><button class="btn petit danger" data-a="supvers:${v.id}">×</button></div></div>`).join(""):'<div class="vide">Aucun paiement enregistré pour cette période</div>'}</div>`+
  `<h2 class="sec">Détail des encaissements</h2><div class="liste">${c.enc.length?c.enc.sort((a,b)=>a.date<b.date?-1:1).map(e=>`<div class="ligne" data-o2="doc:${e.x.id}"><div class="g">Facture ${esc(e.x.num)} — ${esc(nomC(e.x.contactId))}</div><div class="d">${eur(e.m)}</div><div class="s">${fd(e.date)} · HT ${eur(e.h)} · TVA ${eur(e.v)}</div><div></div></div>`).join(""):'<div class="vide">Aucun encaissement sur la période</div>'}</div>`+
  `<h2 class="sec">Détail des achats</h2><div class="liste">${c.ach.length?c.ach.map(e=>`<div class="ligne" data-o2="achat:${e.a.id}"><div class="g">${esc(nomC(e.a.contactId))}${e.a.ref?" — "+esc(e.a.ref):""}</div><div class="d">${eur(num(e.a.montant))}</div><div class="s">${fd(e.a.date)} · TVA récupérable ${eur(e.v)}</div><div></div></div>`).join(""):'<div class="vide">Aucun achat sur la période</div>'}</div>`}
+function calcTreso(){
+ let rec=0,ht=0,col=0,ded=0,ach=0;
+ docs("facture").filter(x=>!x.annulee).forEach(x=>{const T=tot(x);if(!T.ttc)return;(x.paiements||[]).forEach(p=>{const m=num(p.montant);rec+=m;ht+=m*T.net/T.ttc;col+=m*T.tva/T.ttc})});
+ db.achats.forEach(a=>{const t=num(a.tvaTaux==null?20:a.tvaTaux),m=num(a.montant);ded+=m*t/(100+t);if(a.payeLe)ach+=m});
+ const s=t=>db.versements.filter(v=>v.type===t).reduce((x,v)=>x+num(v.montant),0),vt=s("tva"),vu=s("urssaf"),ret=(db.retraits||[]).reduce((x,r)=>x+num(r.montant),0);
+ const caisse=rec-ach-vt-vu-ret,tvaD=Math.max(0,col-ded-vt),cotD=Math.max(0,ht*num(db.ent.tauxCot)/100-vu),dispo=Math.max(0,caisse-tvaD-cotD),tx=num(db.ent.reserve==null?10:db.ent.reserve),res=dispo*tx/100;
+ return{rec:arr(rec),ach:arr(ach),vers:arr(vt+vu),ret:arr(ret),caisse:arr(caisse),tvaD:arr(tvaD),cotD:arr(cotD),dispo:arr(dispo),tx,res:arr(res),possible:arr(Math.max(0,dispo-res))}}
+function blocTreso(){const c=calcTreso(),L=(a,b,g,col)=>`<div class="ligne" style="cursor:default;padding:5px 0${g?";font-weight:700":""}"><div class="g">${a}</div><div class="d"${col?` style="color:${col}"`:""}>${b}</div></div>`,R=(db.retraits||[]).slice().sort((a,b)=>a.date<b.date?1:-1);
+ return`<div class="bloc"><h3>Trésorerie et salaire</h3>${L("Argent reçu",eur(c.rec))}${L("− Achats payés",eur(c.ach))}${L("− TVA et URSSAF versées",eur(c.vers))}${L("− Salaires retirés",eur(c.ret))}${L("= En caisse",eur(c.caisse),1)}${L("− TVA à garder",eur(c.tvaD))}${L("− Cotisations à garder",eur(c.cotD))}${L("= Disponible",eur(c.dispo),1)}${L("− Réserve ("+String(c.tx).replace(".",",")+" %)",eur(c.res))}${L("= Salaire possible",eur(c.possible),1,"var(--ok)")}
+ <div class="actions"><button class="btn plein" data-a="nvretrait">+ Me verser un salaire</button></div><p class="note">Réserve réglable dans Réglages.</p>
+ ${R.length?`<div class="liste">${R.map(r=>`<div class="ligne" style="cursor:default"><div class="g">Salaire${r.note?" — "+esc(r.note):""}</div><div class="d">${eur(num(r.montant))}</div><div class="s">viré le ${fd(r.date)}</div><div style="text-align:right"><button class="btn petit danger" data-a="supret:${r.id}">×</button></div></div>`).join("")}</div>`:""}</div>`}
+function formRetrait(){const c=calcTreso();
+ modal("Me verser un salaire",`<div class="bloc"><div class="gr"><div><label>Montant (€)</label><input id="rt-m" inputmode="decimal" value="${String(c.possible).replace(".",",")}"></div><div><label>Date du virement</label><input id="rt-d" type="date" value="${jour()}"></div><div class="l"><label>Note (facultatif)</label><input id="rt-n" placeholder="ex. salaire de décembre"></div></div><p class="note">Possible : ${eur(c.possible)} (réserve gardée).</p></div>`,()=>{
+  const m=num($("#rt-m").value);if(m<=0){alert("Indiquer le montant.");return false}
+  if(m>c.possible+0.005&&!confirm("Plus que le possible ("+eur(c.possible)+"). Verser quand même ?"))return false;
+  db.retraits=db.retraits||[];db.retraits.push({id:uid(),date:$("#rt-d").value||jour(),montant:m,note:$("#rt-n").value.trim()});sauver();fermer()},"Enregistrer le salaire")}
 function formEncaissement(){
  const O=docs("facture").filter(ouverte).sort((a,b)=>String(a.num).localeCompare(String(b.num)));
  if(!O.length){modal("Encaissement","<p>Aucune facture à percevoir.</p>",null);return}
@@ -775,6 +791,7 @@ function reglages(){
  ${nb("coutH","Ce que te coûte ton heure","€","pour calculer la marge · 0 = ne pas compter ton temps")}
  ${nb("hJournee","Heures dans une journée","h","sert pour l'agenda")}
  ${nb("tauxCot","Cotisations URSSAF","%","sert pour l'estimation à payer et la marge")}
+ ${nb("reserve","Réserve de trésorerie","%","gardé en caisse avant de se payer")}
  ${nb("delai","Délai de paiement d'une facture","jours","date limite automatique")}
  ${nb("validite","Durée de validité d'un devis","mois","")}
  ${nb("prochFac","Prochain numéro de facture","n°","les suivants se font tout seuls")}
@@ -825,7 +842,7 @@ const A={
  nvclient:()=>formContact(null,id=>{ed.contactId=id;formDoc()}),
  nvfourn:()=>formContact({id:uid(),type:"fournisseur",nom:"",email:"",tel:"",adresse:"",note:"",neuf:true},id=>{edA.contactId=id;formAchat(edA)}),
  encaisser:()=>{const m=num($("#pm").value);if(m<=0){alert("Indiquer le montant reçu.");return}ed.paiements.push({date:$("#pd").value||jour(),montant:m,mode:ed.mode});dessRegl();majTot();if(!ed.neuf)saveDoc(true)},
- nvencaiss:formEncaissement,nvvers:formVersement,
+ nvencaiss:formEncaissement,nvretrait:formRetrait,nvvers:formVersement,
  solder:()=>{const r=reste(ed);if(r<=0.005)return;ed.paiements.push({date:jour(),montant:r,mode:ed.mode});dessRegl();majTot();if(!ed.neuf)saveDoc(true)},
  relancefac:()=>{if(!saveDoc(true))return;const d=ed,c=contact(d.contactId),e=ent(),x=tot(d);
   ouvrirMail(c&&c.email,`Facture n° ${d.num} — ${paye(d)>0?"solde à régler":"règlement en attente"}`,`Bonjour,\n\nSauf erreur de ma part, la facture n° ${d.num} du ${fd(d.date)} reste à régler :\n\nMontant de la facture : ${eur(x.ttc)}\n${paye(d)>0?"Déjà réglé : "+eur(paye(d))+"\n":""}Reste à payer : ${eur(reste(d))}\nÉchéance : ${fd(d.echeance)}\n${e.iban?"\nIBAN "+e.iban+"\n":""}\nMerci de me confirmer la date de règlement.\n\nCordialement,\n${e.nom}\n${e.tel||""}`)},
@@ -852,6 +869,7 @@ document.addEventListener("click",ev=>{
  const[k,v]=a.split(":");
  if(k==="supligne"){ed.lignes.splice(+v,1);if(!ed.lignes.length)ed.lignes.push({d:"",q:1,p:0});dessLignes();majTot()}
  else if(k==="nvjour"){fermer();formTravail(null,{statut:"confirme",dateChantier:v,hJour:Math.max(1,Math.min(7,arr(capJ()-arr((occupation(true)[v]||[]).reduce((s,t)=>s+hJ(t),0)))))})}
+ else if(k==="supret"){if(confirm("Supprimer ce salaire ?")){db.retraits=db.retraits.filter(x=>x.id!==v);sauver();vue()}}
  else if(k==="supvers"){if(confirm("Supprimer ce paiement ?")){db.versements=db.versements.filter(x=>x.id!==v);sauver();vue()}}
  else if(k==="placer"){const[id,dj]=v.split("|"),t=db.travaux.find(x=>x.id===id);if(t){t.dateChantier=dj;t.statut="confirme";sauver();fermer();vue()}}
  else if(k==="login"){const code=v==="patron"?db.ent.codePatron:(db.salaries.find(x=>x.id===v)||{}).code;
@@ -876,7 +894,7 @@ document.addEventListener("input",ev=>{
  else if(t.dataset.ct&&edK){edK[t.dataset.ct]=t.value;if(["freq","jourSem"].includes(t.dataset.ct))formContrat(edK,true);else{const r=document.getElementById("ct-res");if(r)r.innerHTML=resContrat(edK)}}
  else if(t.dataset.t&&edT){edT[t.dataset.t]=t.value;if(t.dataset.t==="contactId"){edT.devisId="";const s=document.querySelector('[data-t="devisId"]');if(s)s.innerHTML=optDevis(t.value,"")}}
  else if(t.dataset.a2&&edA)edA[t.dataset.a2]=t.value;
- else if(t.dataset.e){const k=t.dataset.e;db.ent[k]=["tva","delai","validite","prochFac","prochDev","tauxH","hJournee","tauxCot","coutH"].includes(k)?num(t.value):t.value;if(["tva","tauxCot"].includes(k)&&t.value.trim()==="")db.ent[k]=0}
+ else if(t.dataset.e){const k=t.dataset.e;db.ent[k]=["tva","delai","validite","prochFac","prochDev","tauxH","hJournee","tauxCot","coutH","reserve"].includes(k)?num(t.value):t.value;if(["tva","tauxCot"].includes(k)&&t.value.trim()==="")db.ent[k]=0}
 });
 document.addEventListener("change",ev=>{const t=ev.target;if(t.dataset.k==="date"&&ed&&ed.neuf&&ed.type==="facture"){const e=document.querySelector('[data-k="echeance"]');if(e)e.value=ed.echeance}});
 
