@@ -251,7 +251,7 @@ function vueAccueil(){
  if(estPatron())db.travaux.filter(t=>t.statut==="termine"&&factT(t).a).forEach(t=>taches.push([1,`trav:${t.id}`,esc(t.titre),`${esc(nomC(t.contactId))} · chantier terminé`,"ko","À facturer"]));
  taches.sort((a,b)=>a[0]-b[0]);
  return haut("Accueil")+
- `<div class="rapide"><button class="btn plein" data-a="nouveau:devis">+ Devis</button><button class="btn plein" data-a="nvencaiss">+ Encaissement</button><button class="btn plein" data-a="saisirh">+ Heures</button></div>`+alerteSeuils()+
+ `<div class="rapide"><button class="btn plein" data-a="nouveau:devis">+ Devis</button><button class="btn plein" data-a="nvencaiss">+ Encaisser</button><button class="btn plein" data-a="saisirh">+ Heures</button></div>`+alerteSeuils()+
  `<div class="tuiles">`+
  tuile("percevoir","Reste à percevoir",eur(aPerc),aRet?`dont ${eur(aRet)} en retard`:`${ouvertes.length} facture${ouvertes.length>1?"s":""}`,aRet?"rouge":"orange")+
  tuile("facture:retard","Factures en retard",ret.length,ret.length?"à relancer":"tout est à jour",ret.length?"rouge":"vert")+
