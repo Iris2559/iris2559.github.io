@@ -185,22 +185,6 @@ function donneesDemo(){
  base.contrats=[{id:uid(),titre:"Entretien des locaux",contactId:c3.id,mode:"heures",hMois:"20",prixH:"38",joursSem:[2,4],debut:t,fin:"2027-04-15",auto:"afaire",note:"",exclus:[]},{id:uid(),titre:"Nettoyage vitrines (hebdo)",contactId:c5.id,freq:"hebdo",jourSem:1,jourMois:1,debut:t,fin:"2027-04-15",auto:"confirme",jours:1,hJour:2,forfait:"60",note:"",exclus:[]}];
  return base}
 
-function donneesDemoTPE(){
- const b=donneesDemo();b.ent.mode="tpe";b.ent.nom="Entreprise de démonstration (TPE)";b.ent.statut="SARL";b.ent.coutH=22;
- const S=(nom,fonction,coutH,code)=>({id:uid(),nom,fonction,coutH,code,actif:true});
- const s1=S("Julien","Chef d'équipe",28,""),s2=S("Karim","Ouvrier",22,""),s3=S("Sophie","Secrétaire",20,""),s4=S("Thomas","Ouvrier",21,""),s5=S("Maxime","Apprenti",12,"");
- b.salaries=[s1,s2,s3,s4,s5];
- const M=(nom,type,ref,coutJour)=>({id:uid(),nom,type,ref,coutJour,actif:true});
- const m1=M("Camion benne","Véhicule","AB-123-CD",85),m2=M("Fourgon atelier","Véhicule","EF-456-GH",45),m3=M("Nacelle","Machine","NAC-01",120),m4=M("Poste à souder","Outil","PS-07",15);
- b.materiel=[m1,m2,m3,m4];
- const T=b.travaux;
- const set=(re,sal,mat)=>{const t=T.find(x=>re.test(x.titre));if(t){t.salaries=sal.map(x=>x.id);t.materiel=mat.map(x=>x.id)}return t};
- set(/gouttières/,[s1,s2],[m2]);set(/remorque benne/,[s1,s4],[m4,m1]);set(/Démoussage/,[s2,s4],[m3,m2]);set(/Rampe/,[s1],[m4,m2]);
- set(/portail/,[s4],[m2]);set(/Soudures divers/,[s1,s2],[m4]);set(/haie/,[s2,s5],[m1]);
- T.forEach(t=>{if(t.contratId){t.salaries=[s2.id,s5.id];t.materiel=[m2.id]}(t.heures||[]).forEach((h,i)=>{h.sal=(t.salaries||[])[i%Math.max(1,(t.salaries||[]).length)]||""})});
- b.achats.forEach((a,i)=>{a.salId=[s1,s4,s1][i%3].id});
- return b}
-
 const defaut=()=>donneesDemo();
 const clonePr=o=>JSON.parse(JSON.stringify(o)),nn=v=>parseFloat(String(v==null?"":v).replace(",","."))||0;
 const BASES={ca:"du chiffre d'affaires",benefice:"du bénéfice",salaire:"des salaires versés"};
